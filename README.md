@@ -1,4 +1,4 @@
-# Biomedical Image Classification and Segmentation
+# Medical Imaging Paper Reproduction
 
 This is a solo MSc course project (AI in Medicine). Its aim is to reproduce two published papers, test one enhancement and review four papers.
 

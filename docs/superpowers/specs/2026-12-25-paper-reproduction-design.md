@@ -368,7 +368,7 @@ We give no time estimates here. The pilot in step 1 will supply them.
 
 - Deadline: Monday 2026-12-28.
 - Solo work.
-- Repository: `biomedical-image-classification-segmentation`, public.
+- Repository: `medical-imaging-paper-reproduction`, public (renamed 2026-12-25 from `biomedical-image-classification-segmentation`).
 - Implementation format (2026-12-25): PyTorch scripts plus one demo notebook per implemented paper, with CI.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) on every pull request and on pushes to `dev`: `uv sync --locked`, `uv run ruff check .`, `uv run pytest`. CPU only, no datasets, no training. Tests use synthetic data. Once it has passed on a pull request, it becomes a required check on `dev`.
 - The default branch is `dev` (renamed from `main`), protected on GitHub. Changes go in only through pull requests.

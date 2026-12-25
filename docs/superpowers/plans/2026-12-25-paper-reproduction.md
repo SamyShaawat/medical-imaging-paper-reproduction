@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Git root is the `biomedical-image-classification-segmentation/` folder. Its parent path contains spaces: quote it.
+- Git root is the `medical-imaging-paper-reproduction/` folder. Its parent path contains spaces: quote it.
 - GPU: GTX 1650 Ti, 4 GB. One training job at a time.
 - Gitignored: `data/`, `checkpoints/`, `papers/`, `.venv/`, `/WORKFLOW.md` (root only; it holds another project's private server details), `/Biomedical Image Classification and Segmentation.pdf`, `mlflow.db`, `mlruns/`, `mlartifacts/`.
 - `results/*.json` stays the only source for reported numbers. MLflow is only for viewing and comparing runs.
@@ -75,7 +75,7 @@ If the pilot shows the runs do not fit before Sunday noon, reduce in this order,
 - `check_can_run(path, allow_dirty=False)`: called when training starts and again when saving; only uncommitted changes in `src/`, `pyproject.toml` and `uv.lock` count as dirty
 
 - [x] **Step 1:** Write `.gitignore` with the Global Constraints list. Then `git init -b main`, `git add -A`, and run `git status --short`. Expected: neither the root `WORKFLOW.md` nor the PDF is listed; `docs/WORKFLOW.md` is. Commit `docs: add design, plan and workflow`.
-- [x] **Step 2:** In the design doc set the status to "Approved 2026-12-25" and replace section 12 with the answers: deadline Monday 2026-12-28, solo, `biomedical-image-classification-segmentation`, public.
+- [x] **Step 2:** In the design doc set the status to "Approved 2026-12-25" and replace section 12 with the answers: deadline Monday 2026-12-28, solo, `medical-imaging-paper-reproduction`, public.
 - [ ] **Step 3:** Write `pyproject.toml`: Python `==3.12.*`, the Tech Stack packages, pytest and ruff as dev dependencies, `src` layout importable in tests. Run `uv sync`, then `uv run python -c "import torch; print(torch.cuda.is_available())"`. Expected: `True`.
 - [ ] **Step 4:** Failing tests: `test_writes_seed_commit_versions` (all keys present, `config["seed"] == 0`), `test_refuses_overwrite` (second call raises `FileExistsError`, file bytes unchanged), `test_refuses_dirty_tree` (raises `RuntimeError` in a dirty temporary git repo unless `allow_dirty=True`), `test_requires_seed` (raises `KeyError`), `test_refuses_nan` (a NaN metric raises `ValueError` and writes no file).
 - [ ] **Step 5:** Implement `runlog.py`, run `uv run pytest`, expected PASS. Commit `feat: add environment and result writer`.
@@ -224,5 +224,5 @@ The video comes after the report and slides and is the first thing dropped if ti
 - [ ] **Step 1:** Fresh `ecc:python-reviewer` (code) and `ecc:mle-reviewer` (method) read the whole repository. Fix or answer each finding.
 - [ ] **Step 2:** Search the full git history for the root `WORKFLOW.md`, private addresses, emails in files, datasets, PDFs of papers and weights, and run `git log --format=%B | grep -i -E "co-authored|generated with"`. Expected: none.
 - [ ] **Step 3:** The student reads the report and slides and can explain each part.
-- [ ] **Step 4:** After the student's OK, publish the final report and slides through a pull request to `dev` in the existing public repository `biomedical-image-classification-segmentation`.
+- [ ] **Step 4:** After the student's OK, publish the final report and slides through a pull request to `dev` in the existing public repository `medical-imaging-paper-reproduction`.
 - [ ] **Step 5:** Clone it into an empty folder and follow only the README: `uv sync`, `uv run pytest`, `uv run python scripts/make_tables.py`. Expected: all pass and the tables match.
