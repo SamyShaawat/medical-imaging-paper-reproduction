@@ -107,7 +107,9 @@ MSc "AI in Medicine" project: reproduce two papers, discuss two more.
 ## 8. Merge and publish
 
 - Tests pass and the slice doc is complete.
-- Merge to `main` with `--no-ff`, then push.
+- Never push directly to `main` or `dev`. Push the slice branch and open a pull request.
+- The pull request has a detailed description: what changed, why, how it was tested (commands and results), known limits or deviations.
+- The student approves the pull request, then it is merged with a merge commit.
 - The repository is public. Pushing the final report and slides needs the student's OK.
 - Never commit datasets, paper PDFs, checkpoints, secrets, or the root `WORKFLOW.md` (it belongs to another project).
 - Final check: clone into an empty folder, follow the README only; tests pass and result tables regenerate.
