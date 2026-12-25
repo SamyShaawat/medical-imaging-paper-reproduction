@@ -10,7 +10,9 @@ mlflow.db*
 mlruns/
 mlartifacts/
 video/**/*.mp4
-# Private: belongs to another project
-/WORKFLOW.md
-# Course paper list
+# Local working files
+WORKFLOW.md
+CLAUDE.md
+docs/superpowers/
+.superpowers/
 /Biomedical Image Classification and Segmentation.pdf

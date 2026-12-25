@@ -1,31 +1,68 @@
 # Medical Imaging Paper Reproduction
 
-This is a solo MSc course project (AI in Medicine). Its aim is to reproduce two published papers, test one enhancement and review four papers.
+A PyTorch reproduction of MedMNIST v2 classification and UNet++ nuclei segmentation, with one tested enhancement and targets fixed before training.
 
-## Status
+[![CI](https://github.com/SamyShaawat/medical-imaging-paper-reproduction/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/SamyShaawat/medical-imaging-paper-reproduction/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![PyTorch](https://img.shields.io/badge/framework-PyTorch-ee4c2c)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 
-In progress. No training run is finished and there are no results yet. The [project board](https://github.com/users/SamyShaawat/projects/4) shows what is done, in progress and not started.
+## Overview
 
-## Papers
+This repository reproduces two published results: ResNet-18 on MedMNIST v2 (28 px images) and UNet++ on the nuclei data of the 2018 Data Science Bowl. Both are widely used baselines, and both leave questions open: accuracy alone says little about the rare classes of DermaMNIST, and the UNet++ paper does not define its IoU.
 
-| Paper | Work |
-|---|---|
-| MedMNIST v2 (Yang et al., Scientific Data, 2023, [arXiv 2110.14795](https://arxiv.org/abs/2110.14795)) | review, reproduce, enhance |
-| UNet++ (Zhou et al., IEEE TMI, 2020, [arXiv 1912.05074](https://arxiv.org/abs/1912.05074)) | review, reproduce |
-| nnU-Net (Isensee et al., 2021) | review |
-| Medical Image Segmentation Review: The Success of U-Net (Azad et al., 2024) | review |
+The enhancement adds logit-adjusted cross-entropy, with and without flip and rotation augmentation, to the DermaMNIST baseline. It asks whether handling class imbalance raises balanced accuracy without losing much overall accuracy.
 
-## Targets
+Targets, tolerances and success rules were fixed before training, and a miss is reported as a miss. The full protocol is in the [design document](docs/design.md).
 
-These were fixed before training.
+## Results
 
-- DermaMNIST, ResNet-18 at 28 px: AUC 0.917 and accuracy 0.735, each within 0.02.
-- UNet++ without deep supervision on nuclei: mean IoU from 91.24 to 93.64 (published 92.44 ± 1.20).
-- Enhancement on DermaMNIST: balanced accuracy must rise over the baseline, with a 95% bootstrap confidence interval that excludes 0, while accuracy falls by no more than 0.03.
+| Measure | Published | Target range | Reproduced |
+|---|---|---|---|
+| DermaMNIST AUC, ResNet-18 (28) | 0.917 | 0.897 to 0.937 | training in progress |
+| DermaMNIST accuracy, ResNet-18 (28) | 0.735 | 0.715 to 0.755 | training in progress |
+| UNet++ mean IoU, no deep supervision | 92.44 ± 1.20 | 91.24 to 93.64 | training in progress |
+| Enhancement on DermaMNIST | not in the paper | balanced accuracy gain above 0 with a 95% bootstrap confidence interval that excludes 0; accuracy drop at most 0.03 | training in progress |
 
-A miss will be reported as a miss. The [design document](docs/superpowers/specs/2026-12-25-paper-reproduction-design.md) defines the IoU used here.
+## Methods
 
-## Datasets
+**MedMNIST v2.** ResNet-18 with a 3x3 first convolution and no max-pool, trained from random initialisation with Adam for 100 epochs. The epoch with the best validation AUC is tested. DermaMNIST alone decides pass or miss (mean of 3 seeds); BloodMNIST and BreastMNIST are also reported.
+
+**UNet++.** U-Net and UNet++ written in PyTorch, the latter with and without deep supervision, trained on 96x96 patches from a 50/20/30 split made by image. Each of the three models runs on 3 seeds, with early stopping on validation loss. The IoU averages background and nucleus over thresholds 0.50 to 0.95, following the authors' code.
+
+```mermaid
+flowchart LR
+    A[Data] --> B[Train on fixed seeds]
+    B --> C[Select on validation]
+    C --> D[Test once]
+    D --> E[JSON result]
+    E --> F[Tables]
+```
+
+## Quick start
+
+```bash
+git clone https://github.com/SamyShaawat/medical-imaging-paper-reproduction.git
+cd medical-imaging-paper-reproduction
+uv sync
+uv run pytest
+```
+
+With the datasets in place (see [Data](#data)), one training run and its test evaluation look like this:
+
+```bash
+# MedMNIST
+uv run python -m medmnist_repro.train --dataset dermamnist --tau 0 --seed 0
+uv run python -m medmnist_repro.evaluate --run dermamnist_tau0_noaug_s0 --select auc
+
+# UNet++
+uv run python -m unetpp.train --arch unetpp --seed 0
+uv run python -m unetpp.evaluate --run unetpp_s0
+```
+
+Experiments run on one NVIDIA GTX 1650 Ti with 4 GB of memory.
+
+## Data
 
 The datasets are not included in the repository.
 
@@ -34,22 +71,43 @@ The datasets are not included in the repository.
 | DermaMNIST | [Zenodo](https://zenodo.org/records/10519652) | reproduction (decides pass or miss) and enhancement | `data/dermamnist.npz` |
 | BloodMNIST | [Zenodo](https://zenodo.org/records/10519652) | reproduction (reported only) | `data/bloodmnist.npz` |
 | BreastMNIST | [Zenodo](https://zenodo.org/records/10519652) | reproduction (reported only) | `data/breastmnist.npz` |
-| Nuclei, BBBC038 `stage1_train` | [Broad Institute](https://data.broadinstitute.org/bbbc/BBBC038/) | UNet++ and U-Net | `data/nuclei/stage1_train.zip` |
+| Nuclei, BBBC038 `stage1_train` | [Broad Institute](https://data.broadinstitute.org/bbbc/BBBC038/) | UNet++ and U-Net | `data/nuclei/stage1_train/` (unzipped) |
 
 The project covers 3 of the 18 MedMNIST datasets and 1 of the 6 UNet++ datasets.
 
-## Tools
+## Project structure
 
-Python 3.12 with uv, PyTorch, MLflow for local run tracking, pytest and ruff. GitHub Actions is planned. Setup, training and evaluation commands will be added here together with the code.
+```
+src/
+  medmnist_repro/   classification: model, loss, training, evaluation
+  unetpp/           segmentation: data, models, metrics, training, evaluation
+  runlog.py         seeds and result files
+tests/              unit tests
+results/            result files written by the scripts
+docs/               design document
+```
 
-## Documents
+## Reproducibility
 
-- [Design](docs/superpowers/specs/2026-12-25-paper-reproduction-design.md)
-- [Plan](docs/superpowers/plans/2026-12-25-paper-reproduction.md)
-- [Workflow](docs/WORKFLOW.md)
+- Every run takes an explicit seed.
+- Dependencies are locked in `uv.lock`.
+- Each result file records the configuration, seed, commit id and package versions.
+- Scripts refuse to overwrite an existing result, and refuse uncommitted code changes unless told otherwise.
+- CI runs lint and tests on every pull request.
 
-## Credits
+## Papers
 
-The ResNet-18 model will follow the official [MedMNIST experiments repository](https://github.com/MedMNIST/experiments) (Apache-2.0).
+| Paper | Work |
+|---|---|
+| MedMNIST v2 (Yang et al., Scientific Data, 2023), [arXiv 2110.14795](https://arxiv.org/abs/2110.14795) | review, reproduce, enhance |
+| UNet++ (Zhou et al., IEEE TMI, 2020), [arXiv 1912.05074](https://arxiv.org/abs/1912.05074) | review, reproduce |
+| nnU-Net (Isensee et al., 2021), [arXiv 1904.08128](https://arxiv.org/abs/1904.08128) | review |
+| Medical Image Segmentation Review: The Success of U-Net (Azad et al., 2024), [arXiv 2211.14830](https://arxiv.org/abs/2211.14830) | review |
+
+## Acknowledgements and license
+
+The ResNet-18 model follows the official [MedMNIST experiments repository](https://github.com/MedMNIST/experiments) (Apache-2.0). The segmentation loss and IoU definition follow the [UNet++ authors' code](https://github.com/MrGiovanni/UNetPlusPlus).
+
+The code in this repository is licensed under [Apache-2.0](LICENSE). Datasets and papers keep their own licences. The project began as a course project for an MSc course, "AI in Medicine".
 
 For research and teaching use only. Not for clinical use.
