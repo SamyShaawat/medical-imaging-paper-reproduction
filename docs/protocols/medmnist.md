@@ -34,7 +34,7 @@ Reproduction of the ResNet-18 (28) rows of MedMNIST v2 (Yang et al., Scientific 
 
 Targets are the published ResNet-18 (28) values.
 
-**Pass:** the mean over seeds on DermaMNIST is within ±0.02 of both the published AUC and the published ACC. BreastMNIST has only 156 test images, so 0.02 in accuracy is about 3 images.
+Pass: the mean over seeds on DermaMNIST is within ±0.02 of both the published AUC and the published ACC. BreastMNIST has only 156 test images, so 0.02 in accuracy is about 3 images.
 
 The tolerance does not change after results are seen, and a miss is reported.
 
@@ -48,8 +48,8 @@ The verdict needs all three DermaMNIST seeds; otherwise it is "not determined".
 
 ## Metrics
 
-- **AUC:** `getAUC` of the `medmnist` package. Multi-class: one-vs-rest ROC AUC of each class, averaged over classes. Binary: ROC AUC of the positive class.
-- **ACC:** `getACC` of the `medmnist` package. Fraction of images whose highest-scoring class (binary: score above 0.5) is the true class.
+- AUC: `getAUC` of the `medmnist` package. Multi-class: one-vs-rest ROC AUC of each class, averaged over classes. Binary: ROC AUC of the positive class.
+- ACC: `getACC` of the `medmnist` package. Fraction of images whose highest-scoring class (binary: score above 0.5) is the true class.
 - Also written to the result files: balanced accuracy (mean per-class recall), macro F1 (unweighted mean of per-class F1), per-class recall, confusion matrix.
 
 ## Commands

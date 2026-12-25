@@ -4,7 +4,7 @@ Fixed on 2026-12-25, before any full training run.
 
 Background: [design](../design.md), section 6. Base settings: [MedMNIST baseline](medmnist.md).
 
-**Question:** does handling the class imbalance raise balanced accuracy without losing much overall accuracy?
+Question: does handling the class imbalance raise balanced accuracy without losing much overall accuracy?
 
 ## Configurations
 
@@ -42,7 +42,7 @@ If the grid is incomplete when the compute budget ends, use seeds 0 to k-1 that 
 - Values: the mean over the seeds of validation balanced accuracy and accuracy of the `bacc` checkpoints.
 - Rule (`select_config`): the highest mean validation balanced accuracy among candidates whose mean validation accuracy is no more than 0.03 below E0. If none qualifies, the highest balanced accuracy, and success criterion 2 is then expected to fail.
 - The rare classes have only 12 and 14 validation images, so this ranking is noisy.
-- The choice is committed **before any enhanced configuration is tested**.
+- The choice is committed before any enhanced configuration is tested.
 
 ## Success criteria
 
@@ -55,9 +55,9 @@ Only the chosen configuration gets this confirmatory test. The others are descri
 
 ## Metrics
 
-- **Primary:** test balanced accuracy, the unweighted mean of the per-class recalls.
-- **Secondary:** per-class recall; macro F1 (unweighted mean of per-class F1); AUC (one-vs-rest, averaged over classes); accuracy; confusion matrix.
-- **Confidence interval (`paired_bootstrap`):** two-level percentile bootstrap, 10000 replicates, random seed 0. Each replicate resamples the training seeds and the test images with replacement; the statistic is the balanced accuracy of the chosen configuration minus that of E0, paired by seed and image. The gain of each seed is also shown.
+- Primary: test balanced accuracy, the unweighted mean of the per-class recalls.
+- Secondary: per-class recall; macro F1 (unweighted mean of per-class F1); AUC (one-vs-rest, averaged over classes); accuracy; confusion matrix.
+- Confidence interval (`paired_bootstrap`): two-level percentile bootstrap, 10000 replicates, random seed 0. Each replicate resamples the training seeds and the test images with replacement; the statistic is the balanced accuracy of the chosen configuration minus that of E0, paired by seed and image. The gain of each seed is also shown.
 
 ## Commands
 

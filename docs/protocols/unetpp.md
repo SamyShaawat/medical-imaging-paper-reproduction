@@ -37,7 +37,7 @@ Reproduction of the nuclei results of UNet++ (Zhou et al., IEEE TMI 39(6), 2020;
 | Patience and maximum | 10 epochs, at most 100 epochs | Our choice |
 | Deep supervision at test | Mean of the four output probabilities | Paper (ensemble mode; design, section 7.3) |
 
-**Why these values:** the compute budget is one 4 GB GPU, and the split holds far more patches than one epoch uses. In the speed measurements (`results/pilot.json`), float16 was slower than float32 and gave NaN loss in several cases, and for UNet++ batch 64 was no faster than batch 16.
+Why these values: the compute budget is one 4 GB GPU, and the split holds far more patches than one epoch uses. In the speed measurements (`results/pilot.json`), float16 was slower than float32 and gave NaN loss in several cases, and for UNet++ batch 64 was no faster than batch 16.
 
 ## Targets and pass rule
 
@@ -47,10 +47,10 @@ Reproduction of the nuclei results of UNet++ (Zhou et al., IEEE TMI 39(6), 2020;
 | UNet++ without deep supervision | 92.44 ± 1.20 | no target | 9.0M |
 | UNet++ with deep supervision | 92.37 ± 0.98 | 90.14 ± 3.82 | 9.0M |
 
-1. **First:** parameter counts are within 5% of 7.8M (U-Net) and 9.0M (UNet++). Expected: 7.76M and 9.04M.
-2. **Pass:** decided by UNet++ without deep supervision. Its mean IoU over seeds is inside 92.44 ± 1.20 (91.24 to 93.64).
-3. **Reported:** the deep supervision arm against 92.37 ± 0.98.
-4. **Reported separately:** whether UNet++ mean IoU is above our U-Net mean IoU. This is directional only: 3 seeds on one split, a paper gap of 1.87 and standard deviations near 1.2.
+1. First: parameter counts are within 5% of 7.8M (U-Net) and 9.0M (UNet++). Expected: 7.76M and 9.04M.
+2. Pass: decided by UNet++ without deep supervision. Its mean IoU over seeds is inside 92.44 ± 1.20 (91.24 to 93.64).
+3. Reported: the deep supervision arm against 92.37 ± 0.98.
+4. Reported separately: whether UNet++ mean IoU is above our U-Net mean IoU. This is directional only: 3 seeds on one split, a paper gap of 1.87 and standard deviations near 1.2.
 
 ## Seeds
 
@@ -64,9 +64,9 @@ The verdict needs all three seeds of the UNet++ arm without deep supervision; ot
 
 All are computed over all test pixels pooled, after stitching each image back to its own size.
 
-- **IoU (primary, `mean_iou`):** for each threshold t in 0.50, 0.55, ..., 0.95, a pixel is nucleus if its probability is above t; take the mean of the nucleus IoU and the background IoU; then average over the ten thresholds. The paper does not define its IoU, and its tables are inconsistent with plain foreground IoU. This definition follows `mean_iou` in the authors' `keras/helper_functions.py`; that the paper's table used it could not be confirmed.
-- **Dice/F1:** 2TP / (2TP + FP + FN) for the nucleus class at threshold 0.5, against the paper's F1.
-- **Foreground IoU:** TP / (TP + FP + FN) at threshold 0.5, reported with no target.
+- IoU (primary, `mean_iou`): for each threshold t in 0.50, 0.55, ..., 0.95, a pixel is nucleus if its probability is above t; take the mean of the nucleus IoU and the background IoU; then average over the ten thresholds. The paper does not define its IoU, and its tables are inconsistent with plain foreground IoU. This definition follows `mean_iou` in the authors' `keras/helper_functions.py`; that the paper's table used it could not be confirmed.
+- Dice/F1: 2TP / (2TP + FP + FN) for the nucleus class at threshold 0.5, against the paper's F1.
+- Foreground IoU: TP / (TP + FP + FN) at threshold 0.5, reported with no target.
 
 Result files store fractions; multiply by 100 to compare with the paper.
 
