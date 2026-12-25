@@ -4,9 +4,9 @@
 
 **Goal:** Reproduce MedMNIST v2 (ResNet-18, 28 px) and UNet++ (nuclei), enhance the first on DermaMNIST, review four papers, and publish report, slides and a public repository by Monday 2026-12-28.
 
-**Architecture:** Two small independent PyTorch packages (`medmnist_repro`, `unetpp`) and one shared module (`runlog`) that writes every result as JSON. Training scripts write to `checkpoints/` and `results/`. Tables, figures, notebooks, report and slides only read `results/`.
+**Architecture:** Two small, independent, production-ready PyTorch packages (`medmnist_repro`, `unetpp`) and one shared module (`runlog`) that writes every result as JSON. Training scripts write to `checkpoints/` and `results/`. Tables, figures, report and slides only read `results/`.
 
-**Tech Stack:** Python 3.12 (uv), PyTorch, torchvision, medmnist, numpy, scikit-learn, pillow, matplotlib, pytest, jupyter.
+**Tech Stack:** Python 3.12 (uv), PyTorch, torchvision, medmnist, numpy, scikit-learn, pillow, matplotlib, pytest, ruff.
 
 **Spec:** `docs/superpowers/specs/2026-12-25-paper-reproduction-design.md`. Process: `docs/WORKFLOW.md`.
 
@@ -15,11 +15,12 @@
 - Git root is the `biomedical-image-classification-segmentation/` folder. Its parent path contains spaces: quote it.
 - GPU: GTX 1650 Ti, 4 GB. One training job at a time.
 - Gitignored: `data/`, `checkpoints/`, `papers/`, `.venv/`, `/WORKFLOW.md` (root only; it holds another project's private server details), `/Biomedical Image Classification and Segmentation.pdf`.
+- No notebooks.
 - Test data is used once per locked configuration. All choices use validation only.
 - Full runs start from a clean git tree. A result file is never overwritten.
 - The first locked result is the verdict. Later reruns are exploratory.
 - Conventional commits. **Never a Claude or AI co-author:** no `Co-Authored-By` trailer and no "Generated with" line in any commit, PR or README.
-- The public GitHub repository exists from the start. Push only finished, reviewed tasks. Report and slides are pushed after the student's OK (Task 11).
+- The public GitHub repository exists from the start. Push only finished, reviewed tasks, on a branch with a pull request to `dev`; never push to `dev` directly. Report and slides are pushed after the student's OK (Task 11).
 - Smallest code that works. The student must be able to explain every line.
 
 ## Review Focus
@@ -34,16 +35,19 @@
 
 ```
 pyproject.toml, uv.lock, .gitignore, README.md
+.github/workflows/ci.yml          lint and tests
 src/runlog.py                     seeds, JSON result writer
 src/medmnist_repro/model.py       ResNet-18, 28 px variant
 src/medmnist_repro/loss.py        class log prior, logit-adjusted cross-entropy
 src/medmnist_repro/train.py       one run: train, two checkpoints, validation scores
 src/medmnist_repro/evaluate.py    test one checkpoint, save predictions
+src/medmnist_repro/predict.py     class probabilities for one image
 src/medmnist_repro/stats.py       selection rule, two-level bootstrap
 src/unetpp/data.py                load, split, pad, patch, stitch
 src/unetpp/models.py              U-Net, UNet++
 src/unetpp/metrics.py             loss, pooled mean IoU, Dice
 src/unetpp/train.py, evaluate.py
+src/unetpp/predict.py             binary mask for one image
 scripts/make_tables.py            all tables and figures from results/
 tests/test_runlog.py, test_medmnist.py, test_unetpp.py
 docs/slices/01-medmnist.md, 02-enhancement.md, 03-unetpp.md    protocol sheets
@@ -64,29 +68,34 @@ If the pilot shows the runs do not fit before Sunday noon, reduce in this order,
 
 ### Task 1: Repository, environment, result writer
 
-**Files:** Create `.gitignore`, `pyproject.toml`, `src/runlog.py`, `tests/test_runlog.py`, `README.md` (title and one paragraph for now). Modify the design doc.
+**Files:** Create `.gitignore`, `pyproject.toml`, `src/runlog.py`, `tests/test_runlog.py`, `.github/workflows/ci.yml`, `README.md` (title and one paragraph for now). Modify the design doc.
 
 **Interfaces — produces:**
 - `set_seed(seed: int) -> None` (python, numpy, torch, cuda)
 - `save_result(path: Path, config: dict, metrics: dict, allow_dirty: bool = False) -> None`; JSON keys `config`, `metrics`, `commit`, `dirty`, `versions`, `finished_at`; `config` must contain `seed`
+- `check_can_run(path, allow_dirty=False)`: called when training starts and again when saving; only uncommitted changes in `src/`, `pyproject.toml` and `uv.lock` count as dirty
 
 - [x] **Step 1:** Write `.gitignore` with the Global Constraints list. Then `git init -b main`, `git add -A`, and run `git status --short`. Expected: neither the root `WORKFLOW.md` nor the PDF is listed; `docs/WORKFLOW.md` is. Commit `docs: add design, plan and workflow`.
 - [x] **Step 2:** In the design doc set the status to "Approved 2026-12-25" and replace section 12 with the answers: deadline Monday 2026-12-28, solo, `biomedical-image-classification-segmentation`, public.
-- [ ] **Step 3:** Write `pyproject.toml`: Python `==3.12.*`, the Tech Stack packages, pytest as dev dependency, `src` layout importable in tests. Run `uv sync`, then `uv run python -c "import torch; print(torch.cuda.is_available())"`. Expected: `True`.
+- [ ] **Step 3:** Write `pyproject.toml`: Python `==3.12.*`, the Tech Stack packages, pytest and ruff as dev dependencies, `src` layout importable in tests. Run `uv sync`, then `uv run python -c "import torch; print(torch.cuda.is_available())"`. Expected: `True`.
 - [ ] **Step 4:** Failing tests: `test_writes_seed_commit_versions` (all keys present, `config["seed"] == 0`), `test_refuses_overwrite` (second call raises `FileExistsError`, file bytes unchanged), `test_refuses_dirty_tree` (raises `RuntimeError` in a dirty temporary git repo unless `allow_dirty=True`), `test_requires_seed` (raises `KeyError`).
 - [ ] **Step 5:** Implement `runlog.py`, run `uv run pytest`, expected PASS. Commit `feat: add environment and result writer`.
+- [ ] **Step 6:** Write `.github/workflows/ci.yml`: on every pull request and on pushes to `dev`, run `uv sync --locked`, `uv run ruff check .`, `uv run pytest`. CPU only, no datasets, no training; tests use synthetic data. Check: the CI run on the pull request passes. Then it becomes a required check on `dev`. Commit `ci: add lint and tests`.
 
 ### Task 2: MedMNIST training, evaluation, enhancement loss
 
-**Files:** Create `src/medmnist_repro/{model,loss,train,evaluate,stats}.py`, `tests/test_medmnist.py`.
+**Files:** Create `src/medmnist_repro/{model,loss,train,evaluate,predict,stats}.py`, `tests/test_medmnist.py`.
 
 **Interfaces — consumes:** `set_seed`, `save_result`. **Produces:**
 - `ResNet18(in_channels: int, num_classes: int) -> nn.Module` (3x3 stem, no max-pool; follow the official `models.py`, credit it and its Apache-2.0 licence in the docstring)
 - `class_log_prior(labels: Tensor, num_classes: int) -> Tensor`
 - `logit_adjusted_ce(logits, targets, log_prior, tau: float) -> Tensor`; `tau=0` is plain cross-entropy
-- CLI `python -m medmnist_repro.train --dataset {dermamnist,bloodmnist,breastmnist} --tau 0|0.5|1.0 [--augment] --seed N [--epochs 100] [--limit N]`
-- Run name `{dataset}_tau{tau}_{aug|noaug}_s{seed}`; checkpoints `checkpoints/{run}/{last,auc,bacc}.pt`; validation metrics of both checkpoints in `results/medmnist/{run}_val.json`
+- CLI `python -m medmnist_repro.train --dataset {dermamnist,bloodmnist,breastmnist} --tau 0|0.5|1.0 [--augment] --seed N [--epochs 100] [--limit N] [--allow-dirty]`
+- Run name `{dataset}_tau{tau}_{aug|noaug}_s{seed}`, with the suffix `_limit{N}` for a `--limit` run; checkpoints `checkpoints/{run}/{last,auc,bacc}.pt`; validation metrics of both checkpoints in `results/medmnist/{run}_val.json`
 - CLI `python -m medmnist_repro.evaluate --run NAME --select auc|bacc` writes `results/medmnist/{run}_{select}_test.json` and `.npz` with `y_true`, `y_score`
+- CLI `python -m medmnist_repro.predict --checkpoint PATH --image FILE` prints JSON with the predicted class name and the probability of every class; the image is converted to the model's channels and resized to 28x28
+- Checkpoints store dataset, channels and class count, so the model can be rebuilt
+- A missing file or an unreadable image ends with a clear message and a non-zero exit code
 - `select_config(val: dict[str, dict[str, float]], baseline: str, max_drop: float = 0.03) -> str`; inner keys `bacc`, `acc`
 - `paired_bootstrap(y, pred_new, pred_base, n_boot=10000, seed=0) -> dict` with `gain`, `lo`, `hi`, `per_seed`; predictions shaped `[seeds, images]`; each replicate resamples seeds and images, both arms sharing the same draw
 
@@ -100,6 +109,8 @@ Fixed values: Adam lr 0.001, batch 128, lr x0.1 at epochs 50 and 75, mean 0.5, s
   - `test_bootstrap_identical_is_zero`: gain, lo and hi are all 0
   - `test_bootstrap_detects_clear_gain`: perfect predictions against always-class-0 gives `lo > 0`
   - `test_resume`: train 1 epoch then rerun for 2 with `--limit 64`; the epoch counter reaches 2 and one val JSON exists
+  - `test_predict_outputs_probabilities`: a temporary PNG gives 7 probabilities that sum to 1 and a valid class name
+  - `test_predict_missing_image_fails`: a missing image file gives a non-zero exit code
 - [ ] **Step 2:** Implement, run `uv run pytest tests/test_medmnist.py`, expected PASS.
 - [ ] **Step 3:** Overfit check: `--limit 10`, no augmentation, on the GPU. Expected: training accuracy 1.0.
 - [ ] **Step 4:** Commit `feat(medmnist): add training, evaluation and enhancement loss`.
@@ -143,16 +154,19 @@ Widths 32-64-128-256-512. Node: two 3x3 convolutions with ReLU, no batch norm. D
 
 ### Task 5: UNet++ training and evaluation
 
-**Files:** Create `src/unetpp/{train,evaluate}.py`; extend `tests/test_unetpp.py`.
+**Files:** Create `src/unetpp/{train,evaluate,predict}.py`; extend `tests/test_unetpp.py`.
 
 **Interfaces — produces:**
-- CLI `python -m unetpp.train --arch {unet,unetpp,unetpp_ds} --seed N [--batch B] [--amp] [--patches-per-epoch N] [--epochs 100] [--limit-images N]`; run name `{arch}_s{seed}`; `checkpoints/{run}/{last,best}.pt`; `results/unetpp/{run}_val.json`
+- CLI `python -m unetpp.train --arch {unet,unetpp,unetpp_ds} --seed N [--batch B] [--amp] [--patches-per-epoch N] [--epochs 100] [--limit-images N] [--allow-dirty]`; run name `{arch}_s{seed}`, with the suffix `_limit{N}` for a `--limit-images` run; `checkpoints/{run}/{last,best}.pt`; `results/unetpp/{run}_val.json`
 - CLI `python -m unetpp.evaluate --run NAME` writes `results/unetpp/{run}_test.json` with the three pooled metrics and per-image Dice
+- CLI `python -m unetpp.predict --checkpoint PATH --image FILE --out MASK.png` writes a binary mask (threshold 0.5) with the input's height and width
+- Checkpoints store the architecture, so the model can be rebuilt
+- A missing file or an unreadable image ends with a clear message and a non-zero exit code
 - `check_finite(loss: Tensor) -> None`: raises `FloatingPointError`
 
 Adam 3e-4. The deep supervision loss is the sum over the four outputs. Best checkpoint: lowest validation loss on stride-32 patches. Patience 10. No augmentation (the paper states none).
 
-- [ ] **Step 1:** Failing tests: `test_check_finite_raises` on NaN; `test_resume` as in Task 2 with `--limit-images 4`; `test_eval_uses_only_test_ids` (ids in the JSON equal the test split).
+- [ ] **Step 1:** Failing tests: `test_check_finite_raises` on NaN; `test_resume` as in Task 2 with `--limit-images 4`; `test_eval_uses_only_test_ids` (ids in the JSON equal the test split); `test_predict_mask_matches_input_size` (an 80x130 input gives an 80x130 mask with values 0 and 255 only); `test_predict_missing_image_fails` (non-zero exit code).
 - [ ] **Step 2:** Implement, run all tests, expected PASS.
 - [ ] **Step 3:** Overfit check with `--limit-images 10`. Expected: training Dice above 0.95. Look at 3 predicted masks.
 - [ ] **Step 4:** Commit `feat(unetpp): add training and evaluation`.
@@ -189,20 +203,20 @@ Adam 3e-4. The deep supervision loss is the sum over the four outputs. Best chec
 - [ ] **Step 2:** Write each review with the eight headings of spec section 9. Every number carries its table or page. MedMNIST weaknesses include the class imbalance and the same-lesion question (6.6; cite only evidence that was opened). UNet++ weaknesses include the undefined IoU and the F1 below IoU.
 - [ ] **Step 3:** Check every citation against its source. Run `humanizer`. Commit `docs: add four paper reviews`.
 
-### Task 10: Tables, notebooks, report, slides
+### Task 10: Tables, report, slides
 
-**Files:** Create `scripts/make_tables.py`, `notebooks/{medmnist,unetpp}_demo.ipynb`, `docs/report/report.{docx,pdf}`, `docs/slides/slides.pptx`; complete `README.md`.
+**Files:** Create `scripts/make_tables.py`, `docs/report/report.{docx,pdf}`, `docs/slides/slides.pptx`; complete `README.md`.
 
 - [ ] **Step 1:** `make_tables.py` reads `results/` only and writes to `results/tables/` and `results/figures/`: published against ours for both papers, enhancement table, per-class recall chart, confusion matrices, prediction examples. A missing result file is an error, not a blank cell.
-- [ ] **Step 2:** The notebooks load saved results, explain the method briefly and show examples. No training. `uv run jupyter nbconvert --execute` must succeed on both.
-- [ ] **Step 3:** Report (Word and PDF): introduction, four reviews, implementation 1, enhancement, implementation 2, discussion, references. Render it to images and look at every page.
-- [ ] **Step 4:** Slides, about 15: problem, papers, MedMNIST method and results, enhancement, UNet++ method and results, two discussion papers, lessons, with speaker notes. Render and look at every slide.
-- [ ] **Step 5:** README: what, setup, data download, the exact command for each result, results tables, credits and licences. Trace every number in report, slides and README to `results/` or a paper table. Commit `docs: add report, slides and notebooks`.
+- [ ] **Step 2:** Report (Word and PDF): introduction, four reviews, implementation 1, enhancement, implementation 2, discussion, references. Render it to images and look at every page.
+- [ ] **Step 3:** Slides, about 15: problem, papers, MedMNIST method and results, enhancement, UNet++ method and results, two discussion papers, lessons, with speaker notes. Render and look at every slide.
+- [ ] **Step 4:** README: what, setup, data download, the exact command for each result, the predict commands, results tables, credits and licences. Trace every number in report, slides and README to `results/` or a paper table. Commit `docs: add report and slides`.
 
 ### Task 11: Final review and publishing
 
 - [ ] **Step 1:** Fresh `ecc:python-reviewer` (code) and `ecc:mle-reviewer` (method) read the whole repository. Fix or answer each finding.
 - [ ] **Step 2:** Search the full git history for the root `WORKFLOW.md`, private addresses, emails in files, datasets, PDFs of papers and weights, and run `git log --format=%B | grep -i -E "co-authored|generated with"`. Expected: none.
 - [ ] **Step 3:** The student reads the report and slides and can explain each part.
-- [ ] **Step 4:** After the student's OK, push the final report and slides to the existing public repository `biomedical-image-classification-segmentation`.
+- [ ] **Step 4:** After the student's OK, publish the final report and slides through a pull request to `dev` in the existing public repository `biomedical-image-classification-segmentation`.
 - [ ] **Step 5:** Clone it into an empty folder and follow only the README: `uv sync`, `uv run pytest`, `uv run python scripts/make_tables.py`. Expected: all pass and the tables match.
+- [ ] **Step 6 (optional):** Publish the trained weights as a GitHub Release, only after checking the dataset licences and with the student's OK. Weights are never committed.

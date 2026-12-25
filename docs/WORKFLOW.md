@@ -17,12 +17,12 @@ MSc "AI in Medicine" project: reproduce two papers, discuss two more.
 
 | # | Slice | Output | Done when |
 |---|---|---|---|
-| 00 | Repo, environment, pilot | project skeleton, speed and memory numbers | tests run, full runs fit the GPU and the time |
+| 00 | Repo, environment, pilot | project skeleton, CI, speed and memory numbers | tests run, CI passes, full runs fit the GPU and the time |
 | 01 | MedMNIST baseline | code, result files, comparison table | pass or miss recorded per locked rule |
 | 02 | Enhancement on DermaMNIST | enhanced model, baseline vs enhanced | locked success rule applied |
 | 03 | UNet++ | code, result files, predicted masks | pass or miss recorded per locked rule |
 | 04 | Four paper reviews (may run during training) | methods, results, improvements for each | writing gate passed |
-| 05 | Report, demo notebooks, slides | documentation and presentation | notebooks run, writing gate passed |
+| 05 | Report, slides | documentation and presentation | writing gate passed |
 | 06 | Final check and submission | published repository | clean-clone check passed |
 
 ## Two tracks
@@ -155,6 +155,7 @@ A marketplace search on 2026-12-25 found nothing trusted enough to install: all 
 | Gate | Command or evidence |
 |---|---|
 | Tests pass | `uv run pytest` |
+| Lint and CI pass | `uv run ruff check .` and the green check on the pull request |
 | Protocol sheet locked before training | `git log` shows its commit before the runs |
 | Results are reproducible | each results JSON has seed, config, commit |
 | Compared with the paper | published vs ours table |
