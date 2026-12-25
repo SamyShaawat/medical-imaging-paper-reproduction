@@ -1,6 +1,9 @@
 [project]
 name = "medical-imaging-paper-reproduction"
 version = "0.1.0"
+description = "Reproducing MedMNIST v2 and UNet++ in PyTorch"
+readme = "README.md"
+license = "Apache-2.0"
 requires-python = "==3.12.*"
 dependencies = [
     "torch",

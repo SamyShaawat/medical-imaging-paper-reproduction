@@ -1,26 +1,13 @@
-# Design: Paper Reproduction Project (AI in Medicine)
+# Design: Reproducing MedMNIST v2 and UNet++
 
-**Status: Approved 2026-12-25**
+**Status: Protocol fixed on 2026-12-25, before any training run.**
 **Date:** 2026-12-25
 
-Items marked **(our call)** are choices we made. The student did not ask for them and can change them.
+Items marked **(our choice)** are choices that we made and that can be changed.
 
 ## 1. Intent
 
-This is the MSc course "AI in Medicine" project for Dr. Sameh.
-
-**The course requires:**
-
-- Choose 4 papers from the course list.
-- Explain each one: methods, results, suggested improvements.
-- One of the four must be a review paper.
-- Submit: (1) a presentation on the implementation, (2) documentation covering all four papers, (3) a GitHub repository with the implementation.
-
-**The student also wants:**
-
-- Papers that are easy to understand.
-- Two implementations that are easy and that match the published results.
-- One of those two enhanced, with real room for improvement.
+This project reviews four papers on medical image classification and segmentation, reproduces two of them and enhances one of those two. The aim is two reproductions that can be checked against published numbers, and one enhancement with real room for improvement.
 
 ## 2. The four papers
 
@@ -29,7 +16,7 @@ This is the MSc course "AI in Medicine" project for Dr. Sameh.
 | C13 | MedMNIST v2 (Yang et al., Scientific Data, 2023; arXiv 2110.14795) | Review, implement, enhance |
 | S4 | UNet++ (Zhou et al., IEEE TMI, vol. 39, issue 6, pp. 1856-1867, 2020; arXiv 1912.05074) | Review, implement |
 | S1 | nnU-Net (Isensee et al., 2021) | Review only |
-| R7 | Medical Image Segmentation Review: The Success of U-Net (Azad et al., 2024) | Review only (this is the required review paper) |
+| R7 | Medical Image Segmentation Review: The Success of U-Net (Azad et al., 2024) | Review only |
 
 **How they connect:** UNet++ is a U-Net variant. R7 surveys the variants. nnU-Net argues that configuration matters more than new architecture. MedMNIST covers classification.
 
@@ -40,7 +27,7 @@ This is the MSc course "AI in Medicine" project for Dr. Sameh.
 - Four clear paper reviews.
 - Two reproductions that pass the checks fixed in this document.
 - One enhancement, tested fairly.
-- A report, slides and a repository that the student can explain.
+- A report, slides and a public repository.
 
 **Non-goals**
 
@@ -51,13 +38,12 @@ This is the MSc course "AI in Medicine" project for Dr. Sameh.
 - State of the art results.
 - Clinical use.
 
-**Anti-goals (things we must not do)**
+**Anti-goals (things we will not do)**
 
 - Tune on the test set.
 - Move a tolerance after seeing results.
 - Hide a miss.
-- Keep code that the student cannot explain.
-- Commit datasets, paper PDFs, model weights, or the root `WORKFLOW.md`. That file belongs to another project and contains private server details.
+- Commit datasets, paper PDFs or model weights.
 
 ## 4. Constraints
 
@@ -67,7 +53,7 @@ This is the MSc course "AI in Medicine" project for Dr. Sameh.
 | RAM | 22 GB |
 | CPU | 12 threads |
 | OS | Linux |
-| Python | System Python is 3.14. We pin Python 3.12 through `uv` **(our call)** |
+| Python | System Python is 3.14. We pin Python 3.12 through `uv` **(our choice)** |
 
 **Data** (both links checked 2026-12-25)
 
@@ -164,7 +150,7 @@ Each arm changes one thing from E0, except E3, which combines the two changes.
 
 ### 6.4 Rules and success criterion (fixed now)
 
-- This protocol is locked **before** step 2 (MedMNIST baseline), because the baseline step already scores E0 on test.
+- This protocol is locked **before** the MedMNIST baseline, because the baseline step already scores E0 on test.
 - The proposed configuration is chosen on validation only.
 - Test data is used once per locked configuration.
 - Only the chosen configuration gets the confirmatory test against E0. The others are shown as descriptive results.
@@ -231,7 +217,7 @@ The authors' code (`github.com/MrGiovanni/UNetPlusPlus`, `keras/helper_functions
 
 - U-Net and UNet++ written by hand in PyTorch. UNet++ has a deep supervision switch.
 - 3 arms x 3 seeds = 9 runs. All runs use the same split.
-- Two 3x3 convolutions per node, 2x2 transposed-convolution upsampling, no batch norm **(our call)**. Expected parameters: 7.76M (U-Net) and 9.04M (UNet++).
+- Two 3x3 convolutions per node, 2x2 transposed-convolution upsampling, no batch norm **(our choice)**. Expected parameters: 7.76M (U-Net) and 9.04M (UNet++).
 - Loss for all three arms, including U-Net: 0.5 x binary cross-entropy + (1 - soft Dice). This follows the authors' `bce_dice_loss`.
 - At test, the deep supervision arm uses the average of its four outputs (the paper's ensemble mode).
 
@@ -251,11 +237,10 @@ The authors' code (`github.com/MrGiovanni/UNetPlusPlus`, `keras/helper_functions
 | Authors' split (the list is not in the paper) | Our random split |
 | Test stride 1 | Test stride 16 with averaged overlaps, to save compute |
 | 20 trials | 3 trials |
-| Not applicable | Mixed precision |
 
-### 7.6 Details the paper does not fix (our calls)
+### 7.6 Details the paper does not fix (our choices)
 
-All items below are **our calls**.
+All items below are **our choices**.
 
 - Fixed split seed 0. No stratification.
 - Drop the alpha channel. Scale pixels to 0-1.
@@ -278,105 +263,6 @@ The first locked result is the verdict and stays in the report. If we miss, we t
 
 Any rerun is labelled exploratory and cannot change the verdict. We record what we find. We never tune on the test set.
 
-## 8. Repository layout
+## Notes
 
-The layout is kept small.
-
-```
-README.md
-pyproject.toml
-uv.lock
-src/
-  medmnist_repro/     data, training, evaluation, enhancement flags
-  unetpp/             data.py, models.py, train.py, evaluate.py
-tests/                parameter counts, metric values on hand-made masks,
-                      loss, split has no overlap, logit adjustment
-notebooks/            one demo notebook per implemented paper
-results/              small JSON/CSV files and figures (committed)
-.github/workflows/ci.yml   lint and tests
-video/                demo video source (HyperFrames)
-docs/
-  reviews/            four review files
-  report/             final document
-  slides/
-  WORKFLOW.md
-```
-
-- The demo notebooks load saved results and show examples. They do not retrain.
-- `data/`, `checkpoints/`, `papers/`, `mlflow.db`, `mlruns/`, `mlartifacts/` and the root `WORKFLOW.md` are gitignored.
-- Every number in the report and the slides comes from a file in `results/` made by a script.
-
-## 9. Documentation and deliverables
-
-**Each of the four reviews uses the same template:**
-
-1. Problem
-2. Data
-3. Method in simple words, with one diagram
-4. Results, with the key table
-5. Strengths
-6. Weaknesses
-7. Our suggested improvements
-8. Link to our work
-
-**The two implemented papers also add:**
-
-- A table of published results against ours.
-- Deviations.
-- An explanation of the gaps.
-
-**Final files**
-
-| Deliverable | Format |
-|-------------|--------|
-| Report | Word and PDF |
-| Slides | PowerPoint, about 15 slides, focused on the implementation, with one or two slides on the two discussion papers |
-| Code | GitHub repository |
-
-Extra, not required by the course: a demo video made with HyperFrames.
-
-## 10. Approaches considered
-
-| Approach | Good | Bad | Decision |
-|----------|------|-----|----------|
-| 1. Small PyTorch scripts plus one demo notebook per paper | The student can explain every line. Runs on their GPU. | We must write the models ourselves. | **Chosen by the student** |
-| 2. Authors' code | Closest to the original | UNet++ is in Keras, was run on three 12 GB TITAN X cards, and is harder to explain | Not chosen |
-| 3. Notebooks only | Quickest to show | Harder to rerun and test | Not chosen |
-
-We also considered CE-Net as the second implemented paper and dropped it. It uses batch 8 at 448 px on a 12 GB card.
-
-## 11. Order of work, with checks
-
-| Step | Work | Check before moving on |
-|------|------|------------------------|
-| 0 | Repository and environment | Environment installs and the GPU is visible |
-| 1 | Speed and memory pilot on both tasks | Run lengths are set, and we decide if any seed runs move to a free cloud GPU |
-| Before 2 | Lock the protocols of steps 2 and 3 | Both are written down and committed |
-| 2 | MedMNIST baseline | Result recorded as pass or miss (Section 5) |
-| 3 | Enhancement | Result recorded as pass or miss (Section 6.4) |
-| 4 | UNet++ | Result recorded as pass or miss (Section 7.4) |
-| 5 | Four reviews (can be written while models train) | Each follows the template in Section 9 |
-| 6 | Report, notebooks, slides | Every number traces to a file in `results/` |
-| 7 | Demo video (extra, first to drop if time runs short) | Student approved the preview, and every number is traced |
-| 8 | Final clean-clone check and GitHub push | A fresh clone works, and no ignored material is in it |
-
-A miss does not block the next step.
-
-We give no time estimates here. The pilot in step 1 will supply them.
-
-## 12. Decisions by the student
-
-- Deadline: Monday 2026-12-28.
-- Solo work.
-- Repository: `medical-imaging-paper-reproduction`, public (renamed 2026-12-25 from `biomedical-image-classification-segmentation`).
-- Implementation format (2026-12-25): PyTorch scripts plus one demo notebook per implemented paper, with CI.
-- CI: GitHub Actions (`.github/workflows/ci.yml`) on every pull request and on pushes to `dev`: `uv sync --locked`, `uv run ruff check .`, `uv run pytest`. CPU only, no datasets, no training. Tests use synthetic data. Once it has passed on a pull request, it becomes a required check on `dev`.
-- The default branch is `dev` (renamed from `main`), protected on GitHub. Changes go in only through pull requests.
-- Demo video (2026-12-25): made with HyperFrames after the report and slides. It is extra, not a course requirement.
-- MLflow (2026-12-25): both training commands also log to MLflow, locally, to view and compare runs. `results/*.json` stays the only source for reported numbers.
-
-## 13. Left to the builder
-
-- Plotting style.
-- Internal structure of files.
-- Logging.
+- 2026-12-25, before training: mixed precision was dropped. In a pilot on the GTX 1650 Ti it produced NaN losses and ran about four times slower than full precision.
