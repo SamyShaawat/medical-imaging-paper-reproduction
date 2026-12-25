@@ -65,6 +65,8 @@ uv run python -m unetpp.evaluate --run unetpp_s0
 
 Experiments run on one NVIDIA GTX 1650 Ti with 4 GB of memory.
 
+The demo notebooks [medmnist.ipynb](notebooks/medmnist.ipynb) and [unetpp.ipynb](notebooks/unetpp.ipynb) show the results with examples; they need the datasets and the result files.
+
 ## Monitoring runs
 
 The full experiments run through two scripts that can be stopped and restarted, and their output can be kept in a log.
@@ -114,6 +116,7 @@ src/
   medmnist_repro/   classification: model, loss, training, evaluation
   unetpp/           segmentation: data, models, metrics, training, evaluation
   runlog.py         seeds and result files
+notebooks/          one demo notebook per reproduced paper
 tests/              unit tests
 results/            result files written by the scripts
 docs/               design document
