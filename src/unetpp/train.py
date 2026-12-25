@@ -13,7 +13,7 @@ import numpy as np
 import torch
 
 from runlog import check_can_run, git, save_result, set_seed
-from unetpp.data import DATA_ROOT, all_ids, extract_patches, load_case, split_ids
+from unetpp.data import DATA_ROOT, checked_ids, extract_patches, load_case, split_ids
 from unetpp.metrics import bce_dice_loss
 from unetpp.models import build_model
 
@@ -81,24 +81,29 @@ def save_checkpoint(state: dict, path: Path) -> None:
     os.replace(temporary, path)
 
 
-def parse_args(argv):
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=["unet", "unetpp", "unetpp_ds"], required=True)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--batch", type=int, default=16)
-    parser.add_argument("--patches-per-epoch", type=int)
-    parser.add_argument("--val-patches", type=int)
+    parser.add_argument("--patches-per-epoch", type=int, default=3000)
+    parser.add_argument("--val-patches", type=int, default=2000)
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--limit-images", type=int)
     parser.add_argument("--allow-dirty", action="store_true")
-    return parser.parse_args(argv)
+    return parser
 
 
 def main(argv=None) -> None:
-    args = parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
     run = f"{args.arch}_s{args.seed}"
     if args.limit_images:
         run += f"_limit{args.limit_images}"
+    # A trial with other settings must never take an official run name.
+    unnamed = ("epochs", "batch", "patches_per_epoch", "val_patches")
+    if any(getattr(args, name) != parser.get_default(name) for name in unnamed):
+        run += "_pilot"
     result_path = Path("results/unetpp") / f"{run}_val.json"
     check_can_run(result_path, args.allow_dirty)
 
@@ -116,9 +121,10 @@ def main(argv=None) -> None:
         "patience": PATIENCE,
         "stride": STRIDE,
         "split_seed": SPLIT_SEED,
+        "src_tree": git("rev-parse", "HEAD:src"),  # no resume after a code change
     }
 
-    train_ids, val_ids, _ = split_ids(all_ids(), SPLIT_SEED)
+    train_ids, val_ids, _ = split_ids(checked_ids(), SPLIT_SEED)
     images, masks = load_patches(train_ids[: args.limit_images])
     val_images, val_masks = load_patches(val_ids[: args.limit_images])
     if args.val_patches:

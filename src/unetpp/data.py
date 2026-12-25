@@ -8,10 +8,19 @@ from PIL import Image
 
 # Relative to the working directory: one folder per image id.
 DATA_ROOT = Path("data/nuclei/stage1_train")
+N_IMAGES = 670
 
 
 def all_ids() -> list[str]:
     return [p.name for p in DATA_ROOT.iterdir() if p.is_dir()]
+
+
+def checked_ids() -> list[str]:
+    """All image ids; stop if the download is incomplete or has extra folders."""
+    ids = all_ids()
+    if len(ids) != N_IMAGES:
+        raise ValueError(f"expected {N_IMAGES} image folders in {DATA_ROOT}, found {len(ids)}")
+    return ids
 
 
 def load_case(case_dir: Path) -> tuple[np.ndarray, np.ndarray]:

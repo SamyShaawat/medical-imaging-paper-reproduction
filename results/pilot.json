@@ -1,0 +1,26 @@
+{
+  "note": "Speed and memory measurements from throwaway benchmark scripts on synthetic input. They are not results.",
+  "date": "2026-12-25",
+  "gpu": "NVIDIA GeForce GTX 1650 Ti, 4 GB",
+  "torch": "2.16.0+cu132",
+  "medmnist_resnet18_28px": {
+    "batch": 128,
+    "ms_per_train_step": 135,
+    "peak_mib": 650,
+    "estimated_minutes_per_100_epoch_run": {
+      "dermamnist": 12.8,
+      "bloodmnist": 21.8,
+      "breastmnist": 1.0
+    }
+  },
+  "segmentation_96px": [
+    {"arch": "unet", "precision": "fp32", "batch": 16, "train_patches_per_second": 228, "peak_mib": 466, "nan_loss": false},
+    {"arch": "unet", "precision": "fp32", "batch": 64, "train_patches_per_second": 260, "peak_mib": 1581, "nan_loss": false},
+    {"arch": "unet", "precision": "float16", "batch": 16, "train_patches_per_second": 60, "peak_mib": 275, "nan_loss": false},
+    {"arch": "unet", "precision": "float16", "batch": 64, "train_patches_per_second": 63, "peak_mib": 705, "nan_loss": true},
+    {"arch": "unetpp", "precision": "fp32", "batch": 16, "train_patches_per_second": 93, "peak_mib": 1103, "nan_loss": false},
+    {"arch": "unetpp", "precision": "fp32", "batch": 64, "train_patches_per_second": 88, "peak_mib": 3191, "nan_loss": false},
+    {"arch": "unetpp", "precision": "float16", "batch": 16, "train_patches_per_second": 23, "peak_mib": 505, "nan_loss": true},
+    {"arch": "unetpp", "precision": "float16", "batch": 64, "train_patches_per_second": 24, "peak_mib": 1814, "nan_loss": true}
+  ]
+}

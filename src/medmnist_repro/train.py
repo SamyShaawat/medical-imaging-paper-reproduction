@@ -76,6 +76,9 @@ def main(argv=None):
     run = f"{args.dataset}_tau{args.tau:g}_{'aug' if args.augment else 'noaug'}_s{args.seed}"
     if args.limit is not None:
         run += f"_limit{args.limit}"
+    # A trial with other settings must never take an official run name.
+    if args.epochs != parser.get_default("epochs"):
+        run += "_pilot"
     result_path = Path("results/medmnist") / f"{run}_val.json"
     check_can_run(result_path, args.allow_dirty)
     set_seed(args.seed)
@@ -100,6 +103,7 @@ def main(argv=None):
         "lr": LR,
         "batch": BATCH,
         "milestones": list(MILESTONES),
+        "src_tree": git("rev-parse", "HEAD:src"),  # no resume after a code change
     }
 
     folder = Path("checkpoints") / run
