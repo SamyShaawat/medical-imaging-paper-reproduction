@@ -14,7 +14,7 @@ from medmnist_repro.loss import logit_adjusted_ce
 from medmnist_repro.model import ResNet18
 from medmnist_repro.stats import paired_bootstrap, select_config
 
-RUN = "dermamnist_tau1_aug_s0_limit64"
+RUN = "dermamnist_tau1_aug_s0_limit64_pilot"
 ARGS = [
     "--dataset", "dermamnist", "--tau", "1.0", "--augment",
     "--seed", "0", "--limit", "64", "--epochs", "2",
@@ -136,6 +136,11 @@ def test_resume_refuses_other_settings(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="other settings"):
         train.main([*ARGS[:-1], "3"])
 
+    Path("src/code.py").write_text("x = 2\n")
+    git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-am", "change")
+    with pytest.raises(ValueError, match="other settings"):
+        train.main(ARGS)
+
 
 def test_evaluate_once(tmp_path, monkeypatch):
     make_repo(tmp_path, monkeypatch)
@@ -159,3 +164,14 @@ def test_evaluate_once(tmp_path, monkeypatch):
         evaluate.main(args)
     with pytest.raises(FileNotFoundError):
         evaluate.main(["--run", "missing", "--select", "auc"])
+
+
+def test_evaluate_refuses_other_epoch(tmp_path, monkeypatch):
+    make_repo(tmp_path, monkeypatch)
+    train.main([*ARGS[:-1], "1"])
+    path = Path("results/medmnist") / f"{RUN}_val.json"
+    result = json.loads(path.read_text())
+    result["metrics"]["auc"]["epoch"] += 1
+    path.write_text(json.dumps(result))
+    with pytest.raises(ValueError, match="not this run's"):
+        evaluate.main(["--run", RUN, "--select", "auc"])

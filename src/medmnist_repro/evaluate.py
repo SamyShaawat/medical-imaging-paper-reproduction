@@ -1,6 +1,7 @@
 """Data loading, prediction, metrics, and the single test-set evaluation of a run."""
 
 import argparse
+import json
 from pathlib import Path
 
 import numpy as np
@@ -61,6 +62,13 @@ def main(argv=None):
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     checkpoint = torch.load(f"checkpoints/{args.run}/{args.select}.pt", map_location="cpu")
+    trained = json.loads((out / f"{args.run}_val.json").read_text())
+    best_epoch = trained["metrics"][args.select]["epoch"]
+    if checkpoint["epoch"] != best_epoch:
+        raise ValueError(
+            f"{args.select}.pt is from epoch {checkpoint['epoch']} but {args.run}_val.json "
+            f"records {best_epoch}: the checkpoint is not this run's"
+        )
     config = checkpoint["config"]
     info = INFO[config["dataset"]]
     labels = list(range(len(info["label"])))

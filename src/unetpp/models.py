@@ -21,6 +21,13 @@ def conv_block(in_ch: int, out_ch: int) -> nn.Sequential:
     )
 
 
+def _init_weights(module: nn.Module) -> None:
+    """He normal weights and zero bias (the authors' Keras code uses he_normal)."""
+    if isinstance(module, nn.Conv2d | nn.ConvTranspose2d):
+        nn.init.kaiming_normal_(module.weight, nonlinearity="relu")
+        nn.init.zeros_(module.bias)
+
+
 def up_conv(level: int) -> nn.ConvTranspose2d:
     """Upsample from level + 1 to level: double the size, shrink the channels."""
     return nn.ConvTranspose2d(WIDTHS[level + 1], WIDTHS[level], 2, stride=2)
@@ -36,6 +43,7 @@ class UNet(nn.Module):
         self.dec = nn.ModuleList(conv_block(2 * w, w) for w in WIDTHS[:-1])
         self.pool = nn.MaxPool2d(2)
         self.head = nn.Conv2d(WIDTHS[0], 1, 1)
+        self.apply(_init_weights)
 
     def forward(self, x: torch.Tensor) -> list[torch.Tensor]:
         skips = [self.down[0](x)]
@@ -66,6 +74,7 @@ class UNetPP(nn.Module):
         self.heads = nn.ModuleList(
             nn.Conv2d(WIDTHS[0], 1, 1) for _ in range(4 if deep_supervision else 1)
         )
+        self.apply(_init_weights)
 
     def forward(self, x: torch.Tensor) -> list[torch.Tensor]:
         nodes = [[self.down[0](x)]]

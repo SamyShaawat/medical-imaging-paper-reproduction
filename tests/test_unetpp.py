@@ -7,7 +7,7 @@ import torch
 from mlflow.tracking import MlflowClient
 from PIL import Image
 
-from unetpp import evaluate, train
+from unetpp import data, evaluate, train
 from unetpp.data import load_case, predict_image, split_ids
 from unetpp.metrics import PooledMetrics, bce_dice_loss
 from unetpp.models import UNet, UNetPP
@@ -54,6 +54,7 @@ def make_repo(folder):
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr(data, "N_IMAGES", 10)
     monkeypatch.chdir(make_repo(tmp_path / "a b"))
     return tmp_path
 
@@ -158,11 +159,25 @@ def test_every_parameter_gets_gradient(cls, kwargs, outputs):
         assert p.grad is not None and p.grad.abs().sum() > 0, name
 
 
+@pytest.mark.parametrize("cls, kwargs, outputs", VARIANTS)
+def test_initialisation(cls, kwargs, outputs):
+    torch.manual_seed(0)
+    model = cls(**kwargs)
+    for name, p in model.named_parameters():
+        if name.endswith("bias"):
+            assert p.abs().max() == 0, name
+    seen = []
+    model.down[-1].register_forward_hook(lambda module, inputs, out: seen.append(out.std()))
+    with torch.no_grad():
+        model(torch.rand(2, 3, 96, 96))
+    assert seen[0] > 0.1  # the signal reaches the bottleneck
+
+
 # Training and evaluation
 
 ARGS = ["--arch", "unet", "--seed", "0", "--batch", "2", "--limit-images", "4",
         "--patches-per-epoch", "4", "--val-patches", "2"]
-RUN = "unet_s0_limit4"
+RUN = "unet_s0_limit4_pilot"
 
 
 def test_check_finite_raises():
@@ -238,4 +253,20 @@ def test_eval_uses_only_test_ids(repo, monkeypatch):
         assert set(masks.files) == set(test_ids)
         assert masks[test_ids[0]].dtype == bool
     with pytest.raises(FileExistsError):
+        evaluate.main(["--run", RUN])
+
+
+def test_refuses_wrong_image_count(repo, monkeypatch):
+    monkeypatch.setattr(data, "N_IMAGES", 11)
+    with pytest.raises(ValueError, match="found 10"):
+        train.main([*ARGS, "--epochs", "1"])
+
+
+def test_evaluate_refuses_other_epoch(repo):
+    train.main([*ARGS, "--epochs", "1"])
+    path = repo / "a b" / "results" / "unetpp" / f"{RUN}_val.json"
+    result = json.loads(path.read_text())
+    result["metrics"]["best_epoch"] += 1
+    path.write_text(json.dumps(result))
+    with pytest.raises(ValueError, match="not this run's"):
         evaluate.main(["--run", RUN])
