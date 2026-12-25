@@ -17,18 +17,19 @@ MSc "AI in Medicine" project: reproduce two papers, discuss two more.
 
 | # | Slice | Output | Done when |
 |---|---|---|---|
-| 00 | Repo, environment, pilot | project skeleton, speed and memory numbers | tests run, full runs fit the GPU and the time |
+| 00 | Repo, environment, pilot | project skeleton, CI, speed and memory numbers | tests run, CI passes, full runs fit the GPU and the time |
 | 01 | MedMNIST baseline | code, result files, comparison table | pass or miss recorded per locked rule |
 | 02 | Enhancement on DermaMNIST | enhanced model, baseline vs enhanced | locked success rule applied |
 | 03 | UNet++ | code, result files, predicted masks | pass or miss recorded per locked rule |
 | 04 | Four paper reviews (may run during training) | methods, results, improvements for each | writing gate passed |
 | 05 | Report, demo notebooks, slides | documentation and presentation | notebooks run, writing gate passed |
-| 06 | Final check and submission | published repository | clean-clone check passed |
+| 06 | Demo video | demo video (extra) | student approved the preview, every number traced |
+| 07 | Final check and submission | published repository | clean-clone check passed |
 
 ## Two tracks
 
-- **Code slices** (00-03, 06): all steps.
-- **Writing slices** (04, 05): skip steps 3-5, use the writing gate (step 7).
+- **Code slices** (00-03, 07): all steps.
+- **Writing slices** (04, 05, 06): skip steps 3-5, use the writing gate (step 7).
 
 ## Test-set rule
 
@@ -74,6 +75,7 @@ MSc "AI in Medicine" project: reproduce two papers, discuss two more.
 - Save config, commit id and package versions with the metrics as JSON in `results/`.
 - Start from a clean git tree.
 - Save checkpoints so an interrupted run resumes.
+- Runs are also logged to local MLflow for comparison. Reported numbers come from `results/` only.
 - One training job on the GPU at a time.
 - Failed runs stay in the log. Never delete them silently.
 
@@ -107,7 +109,9 @@ MSc "AI in Medicine" project: reproduce two papers, discuss two more.
 ## 8. Merge and publish
 
 - Tests pass and the slice doc is complete.
-- Merge to `main` with `--no-ff`, then push.
+- Never push directly to `main` or `dev`. Push the slice branch and open a pull request.
+- The pull request has a detailed description: what changed, why, how it was tested (commands and results), known limits or deviations.
+- The student approves the pull request, then it is merged with a merge commit.
 - The repository is public. Pushing the final report and slides needs the student's OK.
 - Never commit datasets, paper PDFs, checkpoints, secrets, or the root `WORKFLOW.md` (it belongs to another project).
 - Final check: clone into an empty folder, follow the README only; tests pass and result tables regenerate.
@@ -153,6 +157,7 @@ A marketplace search on 2026-12-25 found nothing trusted enough to install: all 
 | Gate | Command or evidence |
 |---|---|
 | Tests pass | `uv run pytest` |
+| Lint and CI pass | `uv run ruff check .` and the green check on the pull request |
 | Protocol sheet locked before training | `git log` shows its commit before the runs |
 | Results are reproducible | each results JSON has seed, config, commit |
 | Compared with the paper | published vs ours table |
@@ -166,3 +171,4 @@ A marketplace search on 2026-12-25 found nothing trusted enough to install: all 
 - [ ] Presentation on the implementation
 - [ ] Documentation covering all four papers
 - [ ] GitHub repository with the implementation
+- [ ] Demo video (extra)
