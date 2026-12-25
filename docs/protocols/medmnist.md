@@ -1,0 +1,94 @@
+# Protocol: MedMNIST v2 baseline (ResNet-18, 28 px)
+
+Fixed on 2026-12-25, before any full training run.
+
+Reproduction of the ResNet-18 (28) rows of MedMNIST v2 (Yang et al., Scientific Data, 2023; arXiv 2110.14795). Background: [design](../design.md), section 5. The official code is `github.com/MedMNIST/experiments` (Apache-2.0).
+
+## Settings
+
+| Setting | Value | Source |
+|---------|-------|--------|
+| Datasets | DermaMNIST, BloodMNIST, BreastMNIST, official train/validation/test splits (`data/{dataset}.npz`) | Paper (design, section 5) |
+| Model | ResNet-18, 3x3 first convolution, no max-pool | Official code `models.py` |
+| Initialisation | Random | Paper and official repository (design, section 5) |
+| Loss | Cross-entropy | Paper and official repository (design, section 5) |
+| Optimiser | Adam, learning rate 0.001 | Paper and official repository (design, section 5) |
+| Batch size | 128 | Paper and official repository (design, section 5) |
+| Epochs | 100 | Paper and official repository (design, section 5) |
+| Schedule | Learning rate x0.1 at epochs 50 and 75 | Paper and official repository (design, section 5) |
+| Normalisation | Scale to 0-1, then mean 0.5, std 0.5 | Paper and official repository (design, section 5) |
+| Augmentation | None | Paper and official repository (design, section 5) |
+| Input channels | 3 (DermaMNIST, BloodMNIST), 1 (BreastMNIST) | Official training script default |
+| Logit adjustment | tau = 0 (off) | Baseline definition |
+| Model selection | Epoch with the best validation AUC | Paper and official repository (design, section 5) |
+| Checkpoints per run | Best validation AUC (used here) and best validation balanced accuracy (used by the [enhancement](enhancement.md)) | Our choice |
+| Precision | Full precision | Our choice |
+
+## Targets and pass rule
+
+| Dataset | AUC | ACC | Accepted AUC | Accepted ACC | Role |
+|---------|-----|-----|--------------|--------------|------|
+| DermaMNIST | 0.917 | 0.735 | 0.917 ± 0.02 | 0.735 ± 0.02 | Decides the pass |
+| BloodMNIST | 0.998 | 0.958 | 0.998 ± 0.02 | 0.958 ± 0.02 | Reported, does not decide |
+| BreastMNIST | 0.901 | 0.863 | 0.901 ± 0.02 | 0.863 ± 0.02 | Reported, does not decide |
+
+Targets are the published ResNet-18 (28) values.
+
+**Pass:** the mean over seeds on DermaMNIST is within ±0.02 of both the published AUC and the published ACC. BreastMNIST has only 156 test images, so 0.02 in accuracy is about 3 images.
+
+The tolerance does not change after results are seen, and a miss is reported.
+
+## Seeds
+
+0, 1, 2 for each of the three datasets (9 runs).
+
+A failed or interrupted run is resumed or rerun with the same seed, never replaced by another seed. The MedMNIST script runs first, then the UNet++ script.
+
+The verdict needs all three DermaMNIST seeds; otherwise it is "not determined".
+
+## Metrics
+
+- **AUC:** `getAUC` of the `medmnist` package. Multi-class: one-vs-rest ROC AUC of each class, averaged over classes. Binary: ROC AUC of the positive class.
+- **ACC:** `getACC` of the `medmnist` package. Fraction of images whose highest-scoring class (binary: score above 0.5) is the true class.
+- Also written to the result files: balanced accuracy (mean per-class recall), macro F1 (unweighted mean of per-class F1), per-class recall, confusion matrix.
+
+## Commands
+
+Run from the repository root with committed code. A run with a non-default `--epochs` gets `_pilot` appended to its name, so a trial can never take an official name.
+
+Training (also covers the enhancement grid; skips finished runs):
+
+```bash
+bash scripts/run_medmnist.sh
+```
+
+One baseline run:
+
+```bash
+uv run --no-sync python -m medmnist_repro.train --dataset dermamnist --tau 0 --seed 0
+```
+
+Test, once per run, after training:
+
+```bash
+for dataset in dermamnist breastmnist bloodmnist; do
+  for seed in 0 1 2; do
+    uv run --no-sync python -m medmnist_repro.evaluate \
+      --run "${dataset}_tau0_noaug_s${seed}" --select auc
+  done
+done
+```
+
+## Deviations from the paper
+
+The training settings above follow the paper and the official repository. The differences are:
+
+| Paper / official code | Here |
+|-----------------------|------|
+| Official training script | Our own PyTorch scripts, with the same settings |
+| Grey images are converted to three channels (the official script does this only with `--as_rgb`) | One channel for BreastMNIST |
+| One selected checkpoint | A second checkpoint (best validation balanced accuracy) is also saved; it does not affect this reproduction |
+
+## Results
+
+Added after the runs.
