@@ -23,14 +23,14 @@ def set_seed(seed: int) -> None:
     torch.cuda.manual_seed_all(seed)
 
 
-def _git(*args: str) -> str:
+def git(*args: str) -> str:
     """Run git in the current directory and return its output; raise if it fails."""
     done = subprocess.run(["git", *args], check=True, capture_output=True, text=True)
     return done.stdout.strip()
 
 
 def _is_dirty() -> bool:
-    return bool(_git("status", "--porcelain", "--untracked-files=all", "--", *CODE_PATHS))
+    return bool(git("status", "--porcelain", "--untracked-files=all", "--", *CODE_PATHS))
 
 
 def check_can_run(path: Path, allow_dirty: bool = False) -> None:
@@ -52,7 +52,7 @@ def save_result(path: Path, config: dict, metrics: dict, allow_dirty: bool = Fal
     result = {
         "config": config,
         "metrics": metrics,
-        "commit": _git("rev-parse", "HEAD"),
+        "commit": git("rev-parse", "HEAD"),
         "dirty": _is_dirty(),
         "versions": versions,
         "finished_at": datetime.now(UTC).isoformat(),
