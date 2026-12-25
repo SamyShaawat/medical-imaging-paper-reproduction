@@ -1,0 +1,12 @@
+data/
+checkpoints/
+papers/
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.claude/
+# Private: belongs to another project
+/WORKFLOW.md
+# Course paper list
+/Biomedical Image Classification and Segmentation.pdf
