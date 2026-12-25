@@ -62,6 +62,40 @@ uv run python -m unetpp.evaluate --run unetpp_s0
 
 Experiments run on one NVIDIA GTX 1650 Ti with 4 GB of memory.
 
+## Monitoring runs
+
+The full experiments run through two scripts that can be stopped and restarted, and their output can be kept in a log.
+
+```bash
+PYTHONUNBUFFERED=1 bash scripts/run_medmnist.sh 2>&1 | tee -a medmnist.log
+PYTHONUNBUFFERED=1 bash scripts/run_unetpp.sh 2>&1 | tee -a unetpp.log
+```
+
+For live progress, follow a log from a second terminal. Every epoch prints one line, with the training loss and validation scores for MedMNIST and the training and validation loss for UNet++. `PYTHONUNBUFFERED=1` makes each line reach the log at once.
+
+```bash
+tail -f medmnist.log
+```
+
+To see the training loss and validation metrics of every run as curves, start MLflow and open http://127.0.0.1:5000 in the browser.
+
+```bash
+uv run --no-sync mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+Each finished training run writes one `_val.json` file and each test writes one `_test.json` file in `results/medmnist/` or `results/unetpp/`. This command prints the validation scores of the best AUC checkpoint for each finished MedMNIST run.
+
+```bash
+python3 - <<'PY'
+import json, pathlib
+for path in sorted(pathlib.Path("results/medmnist").glob("*_val.json")):
+    m = json.loads(path.read_text())["metrics"]["auc"]
+    print(f"{path.stem[:-4]} epoch {m['epoch'] + 1} auc {m['auc']:.3f} acc {m['acc']:.3f} bacc {m['bacc']:.3f}")
+PY
+```
+
+Validation scores are for watching progress. Reported results come only from the test files.
+
 ## Data
 
 The datasets are not included in the repository.
