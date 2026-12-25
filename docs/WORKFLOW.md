@@ -22,7 +22,7 @@ MSc "AI in Medicine" project: reproduce two papers, discuss two more.
 | 02 | Enhancement on DermaMNIST | enhanced model, baseline vs enhanced | locked success rule applied |
 | 03 | UNet++ | code, result files, predicted masks | pass or miss recorded per locked rule |
 | 04 | Four paper reviews (may run during training) | methods, results, improvements for each | writing gate passed |
-| 05 | Report, slides | documentation and presentation | writing gate passed |
+| 05 | Report, demo notebooks, slides | documentation and presentation | notebooks run, writing gate passed |
 | 06 | Final check and submission | published repository | clean-clone check passed |
 
 ## Two tracks

@@ -41,7 +41,6 @@ This is the MSc course "AI in Medicine" project for Dr. Sameh.
 - Two reproductions that pass the checks fixed in this document.
 - One enhancement, tested fairly.
 - A report, slides and a repository that the student can explain.
-- The two implementations delivered as production-ready Python packages (Section 12).
 
 **Non-goals**
 
@@ -51,7 +50,6 @@ This is the MSc course "AI in Medicine" project for Dr. Sameh.
 - MedMNIST 3D, 224 px, or the AutoML rows.
 - State of the art results.
 - Clinical use.
-- A web service or Docker.
 
 **Anti-goals (things we must not do)**
 
@@ -289,10 +287,11 @@ README.md
 pyproject.toml
 uv.lock
 src/
-  medmnist_repro/     data, training, evaluation, prediction, enhancement flags
-  unetpp/             data.py, models.py, train.py, evaluate.py, predict.py
+  medmnist_repro/     data, training, evaluation, enhancement flags
+  unetpp/             data.py, models.py, train.py, evaluate.py
 tests/                parameter counts, metric values on hand-made masks,
                       loss, split has no overlap, logit adjustment
+notebooks/            one demo notebook per implemented paper
 results/              small JSON/CSV files and figures (committed)
 .github/workflows/ci.yml   lint and tests
 docs/
@@ -302,6 +301,7 @@ docs/
   WORKFLOW.md
 ```
 
+- The demo notebooks load saved results and show examples. They do not retrain.
 - `data/`, `checkpoints/`, `papers/` and the root `WORKFLOW.md` are gitignored.
 - Every number in the report and the slides comes from a file in `results/` made by a script.
 
@@ -336,11 +336,9 @@ docs/
 
 | Approach | Good | Bad | Decision |
 |----------|------|-----|----------|
-| 1. PyTorch packages with a command line | The student can explain every line. Runs on their GPU. | We must write the models ourselves. | **Chosen by the student** |
+| 1. Small PyTorch scripts plus one demo notebook per paper | The student can explain every line. Runs on their GPU. | We must write the models ourselves. | **Chosen by the student** |
 | 2. Authors' code | Closest to the original | UNet++ is in Keras, was run on three 12 GB TITAN X cards, and is harder to explain | Not chosen |
 | 3. Notebooks only | Quickest to show | Harder to rerun and test | Not chosen |
-
-The student dropped notebooks on 2026-12-25.
 
 We also considered CE-Net as the second implemented paper and dropped it. It uses batch 8 at 448 px on a 12 GB card.
 
@@ -355,7 +353,7 @@ We also considered CE-Net as the second implemented paper and dropped it. It use
 | 3 | Enhancement | Result recorded as pass or miss (Section 6.4) |
 | 4 | UNet++ | Result recorded as pass or miss (Section 7.4) |
 | 5 | Four reviews (can be written while models train) | Each follows the template in Section 9 |
-| 6 | Report, slides | Every number traces to a file in `results/` |
+| 6 | Report, notebooks, slides | Every number traces to a file in `results/` |
 | 7 | Final clean-clone check and GitHub push | A fresh clone works, and no ignored material is in it |
 
 A miss does not block the next step.
@@ -367,11 +365,9 @@ We give no time estimates here. The pilot in step 1 will supply them.
 - Deadline: Monday 2026-12-28.
 - Solo work.
 - Repository: `biomedical-image-classification-segmentation`, public.
-- No notebooks (2026-12-25). The two implemented papers are delivered as production-ready Python packages.
-- "Production-ready" means: installable package, command-line training, evaluation and prediction, automated tests, lint, CI, pinned dependencies (`uv.lock`), clear errors on bad input and a documented README. It does not mean a web service, Docker or clinical use.
+- Implementation format (2026-12-25): PyTorch scripts plus one demo notebook per implemented paper, with CI.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) on every pull request and on pushes to `dev`: `uv sync --locked`, `uv run ruff check .`, `uv run pytest`. CPU only, no datasets, no training. Tests use synthetic data. Once it has passed on a pull request, it becomes a required check on `dev`.
 - The default branch is `dev` (renamed from `main`), protected on GitHub. Changes go in only through pull requests.
-- Trained weights stay out of git. Publishing them as a GitHub Release is optional. It needs the student's OK, after checking the dataset licences.
 
 ## 13. Left to the builder
 
