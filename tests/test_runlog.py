@@ -1,9 +1,12 @@
 import json
+import random
 import subprocess
 
+import numpy as np
 import pytest
+import torch
 
-from runlog import save_result
+from runlog import save_result, set_seed
 
 
 def git(*args):
@@ -74,3 +77,13 @@ def test_refuses_non_finite_metric(repo, value):
     with pytest.raises(ValueError):
         save_result(path, {"seed": 0}, {"acc": value})
     assert not path.exists()
+
+
+def test_set_seed_repeats_random_numbers():
+    def draw(seed):
+        set_seed(seed)
+        return random.random(), np.random.rand(), torch.rand(1).item()
+
+    first = draw(0)
+    assert draw(0) == first
+    assert all(a != b for a, b in zip(first, draw(1), strict=True))
