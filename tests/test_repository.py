@@ -53,6 +53,15 @@ def tracked_files(root=ROOT):
     return [name for name in out.decode().split("\0") if name]
 
 
+def markdown_text(path):
+    """The Markdown of a .md file, or of the Markdown cells of a notebook."""
+    text = path.read_text(encoding="utf-8")
+    if path.suffix != ".ipynb":
+        return text
+    cells = json.loads(text)["cells"]
+    return "\n\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "markdown")
+
+
 def runs_scored_before_selection(root):
     """Enhanced DermaMNIST test results made before the choice was committed."""
     early = []
@@ -105,9 +114,9 @@ def test_no_tracked_file_is_too_large():
 def test_relative_markdown_links_exist():
     broken = []
     for name in tracked_files():
-        if not name.lower().endswith(".md"):
+        if not name.lower().endswith((".md", ".ipynb")):
             continue
-        text = CODE.sub("", (ROOT / name).read_text(encoding="utf-8"))
+        text = CODE.sub("", markdown_text(ROOT / name))
         for groups in LINK.findall(text):
             target = "".join(groups).strip("<>")
             if re.match(r"https?:|mailto:|#", target):
