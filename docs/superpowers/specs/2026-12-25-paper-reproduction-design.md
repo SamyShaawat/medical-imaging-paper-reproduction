@@ -303,7 +303,7 @@ docs/
 ```
 
 - The demo notebooks load saved results and show examples. They do not retrain.
-- `data/`, `checkpoints/`, `papers/` and the root `WORKFLOW.md` are gitignored.
+- `data/`, `checkpoints/`, `papers/`, `mlflow.db`, `mlruns/`, `mlartifacts/` and the root `WORKFLOW.md` are gitignored.
 - Every number in the report and the slides comes from a file in `results/` made by a script.
 
 ## 9. Documentation and deliverables
@@ -373,6 +373,7 @@ We give no time estimates here. The pilot in step 1 will supply them.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) on every pull request and on pushes to `dev`: `uv sync --locked`, `uv run ruff check .`, `uv run pytest`. CPU only, no datasets, no training. Tests use synthetic data. Once it has passed on a pull request, it becomes a required check on `dev`.
 - The default branch is `dev` (renamed from `main`), protected on GitHub. Changes go in only through pull requests.
 - Demo video (2026-12-25): made with HyperFrames after the report and slides. It is extra, not a course requirement.
+- MLflow (2026-12-25): both training commands also log to MLflow, locally, to view and compare runs. `results/*.json` stays the only source for reported numbers.
 
 ## 13. Left to the builder
 

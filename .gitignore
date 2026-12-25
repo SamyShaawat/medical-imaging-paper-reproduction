@@ -6,6 +6,10 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 .claude/
+mlflow.db*
+mlruns/
+mlartifacts/
+video/**/*.mp4
 # Private: belongs to another project
 /WORKFLOW.md
 # Course paper list

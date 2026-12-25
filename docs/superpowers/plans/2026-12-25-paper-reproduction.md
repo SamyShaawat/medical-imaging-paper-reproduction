@@ -6,7 +6,7 @@
 
 **Architecture:** Two small independent PyTorch packages (`medmnist_repro`, `unetpp`) and one shared module (`runlog`) that writes every result as JSON. Training scripts write to `checkpoints/` and `results/`. Tables, figures, notebooks, report and slides only read `results/`.
 
-**Tech Stack:** Python 3.12 (uv), PyTorch, torchvision, medmnist, numpy, scikit-learn, pillow, matplotlib, pytest, jupyter, ruff.
+**Tech Stack:** Python 3.12 (uv), PyTorch, torchvision, medmnist, numpy, scikit-learn, pillow, matplotlib, pytest, jupyter, ruff, mlflow.
 
 **Spec:** `docs/superpowers/specs/2026-12-25-paper-reproduction-design.md`. Process: `docs/WORKFLOW.md`.
 
@@ -14,7 +14,8 @@
 
 - Git root is the `biomedical-image-classification-segmentation/` folder. Its parent path contains spaces: quote it.
 - GPU: GTX 1650 Ti, 4 GB. One training job at a time.
-- Gitignored: `data/`, `checkpoints/`, `papers/`, `.venv/`, `/WORKFLOW.md` (root only; it holds another project's private server details), `/Biomedical Image Classification and Segmentation.pdf`.
+- Gitignored: `data/`, `checkpoints/`, `papers/`, `.venv/`, `/WORKFLOW.md` (root only; it holds another project's private server details), `/Biomedical Image Classification and Segmentation.pdf`, `mlflow.db`, `mlruns/`, `mlartifacts/`.
+- `results/*.json` stays the only source for reported numbers. MLflow is only for viewing and comparing runs.
 - Test data is used once per locked configuration. All choices use validation only.
 - Full runs start from a clean git tree. A result file is never overwritten.
 - The first locked result is the verdict. Later reruns are exploratory.
@@ -76,7 +77,7 @@ If the pilot shows the runs do not fit before Sunday noon, reduce in this order,
 - [x] **Step 1:** Write `.gitignore` with the Global Constraints list. Then `git init -b main`, `git add -A`, and run `git status --short`. Expected: neither the root `WORKFLOW.md` nor the PDF is listed; `docs/WORKFLOW.md` is. Commit `docs: add design, plan and workflow`.
 - [x] **Step 2:** In the design doc set the status to "Approved 2026-12-25" and replace section 12 with the answers: deadline Monday 2026-12-28, solo, `biomedical-image-classification-segmentation`, public.
 - [ ] **Step 3:** Write `pyproject.toml`: Python `==3.12.*`, the Tech Stack packages, pytest and ruff as dev dependencies, `src` layout importable in tests. Run `uv sync`, then `uv run python -c "import torch; print(torch.cuda.is_available())"`. Expected: `True`.
-- [ ] **Step 4:** Failing tests: `test_writes_seed_commit_versions` (all keys present, `config["seed"] == 0`), `test_refuses_overwrite` (second call raises `FileExistsError`, file bytes unchanged), `test_refuses_dirty_tree` (raises `RuntimeError` in a dirty temporary git repo unless `allow_dirty=True`), `test_requires_seed` (raises `KeyError`).
+- [ ] **Step 4:** Failing tests: `test_writes_seed_commit_versions` (all keys present, `config["seed"] == 0`), `test_refuses_overwrite` (second call raises `FileExistsError`, file bytes unchanged), `test_refuses_dirty_tree` (raises `RuntimeError` in a dirty temporary git repo unless `allow_dirty=True`), `test_requires_seed` (raises `KeyError`), `test_refuses_nan` (a NaN metric raises `ValueError` and writes no file).
 - [ ] **Step 5:** Implement `runlog.py`, run `uv run pytest`, expected PASS. Commit `feat: add environment and result writer`.
 - [ ] **Step 6:** Write `.github/workflows/ci.yml`: on every pull request and on pushes to `dev`, run `uv sync --locked`, `uv run ruff check .`, `uv run pytest`. CPU only, no datasets, no training; tests use synthetic data. Check: the CI run on the pull request passes. Then it becomes a required check on `dev`. Commit `ci: add lint and tests`.
 
@@ -91,6 +92,7 @@ If the pilot shows the runs do not fit before Sunday noon, reduce in this order,
 - CLI `python -m medmnist_repro.train --dataset {dermamnist,bloodmnist,breastmnist} --tau 0|0.5|1.0 [--augment] --seed N [--epochs 100] [--limit N] [--allow-dirty]`
 - Run name `{dataset}_tau{tau}_{aug|noaug}_s{seed}`, with the suffix `_limit{N}` for a `--limit` run; checkpoints `checkpoints/{run}/{last,auc,bacc}.pt`; validation metrics of both checkpoints in `results/medmnist/{run}_val.json`
 - CLI `python -m medmnist_repro.evaluate --run NAME --select auc|bacc` writes `results/medmnist/{run}_{select}_test.json` and `.npz` with `y_true`, `y_score`
+- MLflow, local: tracking URI `sqlite:///mlflow.db` in the repository root, experiment `medmnist`, MLflow run name equal to our run name. Log the config as parameters, training loss and validation metrics per epoch (`step=epoch`), the final validation metrics and the git commit as a tag; no model weights, no test metrics. The MLflow run id is stored in `last.pt`, so a resumed run continues the same MLflow run. Set `MLFLOW_DISABLE_TELEMETRY=true` before mlflow is imported. Tests use a temporary tracking database, never the real one
 - `select_config(val: dict[str, dict[str, float]], baseline: str, max_drop: float = 0.03) -> str`; inner keys `bacc`, `acc`
 - `paired_bootstrap(y, pred_new, pred_base, n_boot=10000, seed=0) -> dict` with `gain`, `lo`, `hi`, `per_seed`; predictions shaped `[seeds, images]`; each replicate resamples seeds and images, both arms sharing the same draw
 
@@ -103,7 +105,7 @@ Fixed values: Adam lr 0.001, batch 128, lr x0.1 at epochs 50 and 75, mean 0.5, s
   - `test_select_config_respects_drop`: base acc 0.74; A bacc 0.60 acc 0.70; B bacc 0.55 acc 0.72 gives B; with no candidate inside the limit, gives A
   - `test_bootstrap_identical_is_zero`: gain, lo and hi are all 0
   - `test_bootstrap_detects_clear_gain`: perfect predictions against always-class-0 gives `lo > 0`
-  - `test_resume`: train 1 epoch then rerun for 2 with `--limit 64`; the epoch counter reaches 2 and one val JSON exists
+  - `test_resume`: train 1 epoch then rerun for 2 with `--limit 64`; the epoch counter reaches 2 and one val JSON exists; the resumed run has one MLflow run with one loss value per epoch
 - [ ] **Step 2:** Implement, run `uv run pytest tests/test_medmnist.py`, expected PASS.
 - [ ] **Step 3:** Overfit check: `--limit 10`, no augmentation, on the GPU. Expected: training accuracy 1.0.
 - [ ] **Step 4:** Commit `feat(medmnist): add training, evaluation and enhancement loss`.
@@ -152,11 +154,12 @@ Widths 32-64-128-256-512. Node: two 3x3 convolutions with ReLU, no batch norm. D
 **Interfaces — produces:**
 - CLI `python -m unetpp.train --arch {unet,unetpp,unetpp_ds} --seed N [--batch B] [--amp] [--patches-per-epoch N] [--epochs 100] [--limit-images N] [--allow-dirty]`; run name `{arch}_s{seed}`, with the suffix `_limit{N}` for a `--limit-images` run; `checkpoints/{run}/{last,best}.pt`; `results/unetpp/{run}_val.json`
 - CLI `python -m unetpp.evaluate --run NAME` writes `results/unetpp/{run}_test.json` with the three pooled metrics and per-image Dice
+- MLflow logging in training as in Task 2, with experiment `unetpp`
 - `check_finite(loss: Tensor) -> None`: raises `FloatingPointError`
 
 Adam 3e-4. The deep supervision loss is the sum over the four outputs. Best checkpoint: lowest validation loss on stride-32 patches. Patience 10. No augmentation (the paper states none).
 
-- [ ] **Step 1:** Failing tests: `test_check_finite_raises` on NaN; `test_resume` as in Task 2 with `--limit-images 4`; `test_eval_uses_only_test_ids` (ids in the JSON equal the test split).
+- [ ] **Step 1:** Failing tests: `test_check_finite_raises` on NaN; `test_resume` as in Task 2 with `--limit-images 4`; the resumed run has one MLflow run with one loss value per epoch; `test_eval_uses_only_test_ids` (ids in the JSON equal the test split).
 - [ ] **Step 2:** Implement, run all tests, expected PASS.
 - [ ] **Step 3:** Overfit check with `--limit-images 10`. Expected: training Dice above 0.95. Look at 3 predicted masks.
 - [ ] **Step 4:** Commit `feat(unetpp): add training and evaluation`.
@@ -201,7 +204,7 @@ Adam 3e-4. The deep supervision loss is the sum over the four outputs. Best chec
 - [ ] **Step 2:** The notebooks load saved results, explain the method briefly and show examples. No training. `uv run jupyter nbconvert --execute` must succeed on both.
 - [ ] **Step 3:** Report (Word and PDF): introduction, four reviews, implementation 1, enhancement, implementation 2, discussion, references. Render it to images and look at every page.
 - [ ] **Step 4:** Slides, about 15: problem, papers, MedMNIST method and results, enhancement, UNet++ method and results, two discussion papers, lessons, with speaker notes. Render and look at every slide.
-- [ ] **Step 5:** README: what, setup, data download, the exact command for each result, results tables, credits and licences. Trace every number in report, slides and README to `results/` or a paper table. Commit `docs: add report, slides and notebooks`.
+- [ ] **Step 5:** README: what, setup, data download, the exact command for each result, the MLflow viewer (`uv run mlflow ui --backend-store-uri sqlite:///mlflow.db`), results tables, credits and licences. Trace every number in report, slides and README to `results/` or a paper table. Commit `docs: add report, slides and notebooks`.
 
 ### Task 11: Demo video (HyperFrames)
 

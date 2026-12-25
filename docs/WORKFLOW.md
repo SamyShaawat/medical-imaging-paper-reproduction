@@ -75,6 +75,7 @@ MSc "AI in Medicine" project: reproduce two papers, discuss two more.
 - Save config, commit id and package versions with the metrics as JSON in `results/`.
 - Start from a clean git tree.
 - Save checkpoints so an interrupted run resumes.
+- Runs are also logged to local MLflow for comparison. Reported numbers come from `results/` only.
 - One training job on the GPU at a time.
 - Failed runs stay in the log. Never delete them silently.
 
