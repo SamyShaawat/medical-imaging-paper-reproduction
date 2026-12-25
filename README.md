@@ -9,7 +9,7 @@ A PyTorch reproduction of MedMNIST v2 classification and UNet++ nuclei segmentat
 
 ## Overview
 
-This repository reproduces two published results: ResNet-18 on MedMNIST v2 (28 px images) and UNet++ on the nuclei data of the 2018 Data Science Bowl. Both are widely used baselines, and both leave questions open: accuracy alone says little about the rare classes of DermaMNIST, and the UNet++ paper does not define its IoU.
+This repository reproduces two published results: ResNet-18 on MedMNIST v2 (28 px images) and UNet++ on the nuclei data of the 2018 Data Science Bowl. Both are widely used baselines. Accuracy alone says little about the rare classes of DermaMNIST, and the UNet++ paper does not define its IoU.
 
 The enhancement adds logit-adjusted cross-entropy, with and without flip and rotation augmentation, to the DermaMNIST baseline. It asks whether handling class imbalance raises balanced accuracy without losing much overall accuracy.
 
@@ -108,6 +108,6 @@ docs/               design document
 
 The ResNet-18 model follows the official [MedMNIST experiments repository](https://github.com/MedMNIST/experiments) (Apache-2.0). The segmentation loss and IoU definition follow the [UNet++ authors' code](https://github.com/MrGiovanni/UNetPlusPlus).
 
-The code in this repository is licensed under [Apache-2.0](LICENSE). Datasets and papers keep their own licences. The project began as a course project for an MSc course, "AI in Medicine".
+The code in this repository is licensed under [Apache-2.0](LICENSE). Datasets and papers keep their own licences. The project began as coursework for the MSc course "AI in Medicine".
 
 For research and teaching use only. Not for clinical use.

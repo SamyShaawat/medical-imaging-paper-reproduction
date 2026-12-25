@@ -18,11 +18,11 @@ We reproduce only the nuclei task. It comes from the Data Science Bowl 2018 and 
 
 UNet++ can be seen as several U-Nets of different depths placed inside one another, sharing one encoder (p. 2).
 
-**Dense skip connections.** The plain skip line of U-Net is replaced by a chain of small convolution blocks. Each block receives the outputs of all earlier blocks at the same resolution, plus the upsampled output of the block one level below (p. 3, Eq. 1). Features are therefore mixed step by step before they reach the decoder.
+Dense skip connections replace the plain skip line of U-Net with a chain of small convolution blocks. Each block receives the outputs of all earlier blocks at the same resolution, plus the upsampled output of the block one level below (p. 3, Eq. 1). Features are therefore mixed step by step before they reach the decoder.
 
-**Deep supervision.** Extra outputs are placed on the full-resolution blocks, and each one is trained against the true mask (p. 4). The loss adds cross-entropy, which judges each pixel, to a Dice term, which judges overlap, with equal weight for every output (p. 4).
+For deep supervision, extra outputs are placed on the full-resolution blocks, and each one is trained against the true mask (p. 4). The loss adds cross-entropy, which judges each pixel, to a Dice term, which judges overlap, with equal weight for every output (p. 4).
 
-**Pruning.** With deep supervision, one of the earlier outputs can be used at test time and the unused part of the network removed, which saves time and memory (p. 4; p. 7).
+Deep supervision also allows pruning. One of the earlier outputs can be used at test time and the unused part of the network removed, which saves time and memory (p. 4; p. 7).
 
 Our simplified diagram has fewer levels than the paper's network.
 
@@ -67,17 +67,17 @@ For pruning, the second-largest pruned model cuts inference time by 32.2% and me
 
 ## Weaknesses
 
-**IoU is not defined.** The paper names IoU as a metric (p. 5) but gives no formula, threshold or averaging rule. It does not say whether the background counts as a class.
+The paper does not define IoU. It names it as a metric (p. 5) but gives no formula, threshold or averaging rule. It does not say whether the background counts as a class.
 
-**The IoU and F1 values do not fit together.** For nuclei, U-Net has F1 83.64 and IoU 90.57, and UNet++ with deep supervision has F1 90.14 and IoU 92.37 (Tables VI and IV). For one predicted mask and one true mask, F1 = 2·IoU / (1 + IoU), so plain foreground F1 can never be below IoU, and the same holds for averages taken in the same way; the reported IoU must therefore use another definition or another way of averaging. Table V shows a similar pattern with a different backbone, where U-Net has Dice 75.73 and IoU 91.03 (Table V).
+The reported IoU and F1 values do not fit together. For nuclei, U-Net has F1 83.64 and IoU 90.57, and UNet++ with deep supervision has F1 90.14 and IoU 92.37 (Tables VI and IV). For one predicted mask and one true mask, F1 = 2·IoU / (1 + IoU), so plain foreground F1 can never be below IoU, and the same holds for averages taken in the same way; the reported IoU must therefore use another definition or another way of averaging. Table V shows a similar pattern with a different backbone, where U-Net has Dice 75.73 and IoU 91.03 (Table V).
 
-**Text and tables disagree.** The text says the wide U-Net consistently beats U-Net (p. 5), but on nuclei it is slightly lower (Table IV). The text also gives the nuclei gain over the wide U-Net as 1.71 points (p. 5), while the table values differ by 1.97 (our calculation from Table IV).
+The text and tables also disagree. The text says the wide U-Net consistently beats U-Net (p. 5), but on nuclei it is slightly lower (Table IV). The text also gives the nuclei gain over the wide U-Net as 1.71 points (p. 5), while the table values differ by 1.97 (our calculation from Table IV).
 
-**The loss formula is unusual.** As printed, the Dice part is a ratio for each pixel inside the sum, and the cross-entropy part has only the term for the positive label (Eq. 2). We think this is not the usual soft Dice loss, and the released code uses a different form (UNet++ repository).
+The loss formula is unusual too. As printed, the Dice part is a ratio for each pixel inside the sum, and the cross-entropy part has only the term for the positive label (Eq. 2). We think this is not the usual soft Dice loss, and the released code uses a different form (UNet++ repository).
 
-**Reproduction details are missing.** For the nuclei task we found no batch size, stopping patience or data augmentation in the paper (p. 5). The list of images in each split is not given, and it is not clear whether the trials reuse one split (p. 5; Table IV).
+Details needed for reproduction are missing. For the nuclei task we found no batch size, stopping patience or data augmentation in the paper (p. 5). The list of images in each split is not given, and it is not clear whether the trials reuse one split (p. 5; Table IV).
 
-**Compute.** Training used three GPUs with 12 GB each (p. 5).
+Training also used three GPUs with 12 GB each (p. 5).
 
 ## Suggested improvements
 
