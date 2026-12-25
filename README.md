@@ -83,15 +83,10 @@ To see the training loss and validation metrics of every run as curves, start ML
 uv run --no-sync mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 
-Each finished training run writes one `_val.json` file and each test writes one `_test.json` file in `results/medmnist/` or `results/unetpp/`. This command prints the validation scores of the best AUC checkpoint for each finished MedMNIST run.
+Each finished training run writes one `_val.json` file and each test writes one `_test.json` file in `results/medmnist/` or `results/unetpp/`. This command lists the finished runs of both experiments with their validation scores.
 
 ```bash
-python3 - <<'PY'
-import json, pathlib
-for path in sorted(pathlib.Path("results/medmnist").glob("*_val.json")):
-    m = json.loads(path.read_text())["metrics"]["auc"]
-    print(f"{path.stem[:-4]} epoch {m['epoch'] + 1} auc {m['auc']:.3f} acc {m['acc']:.3f} bacc {m['bacc']:.3f}")
-PY
+uv run --no-sync python scripts/show_runs.py
 ```
 
 Validation scores are for watching progress. Reported results come only from the test files.
