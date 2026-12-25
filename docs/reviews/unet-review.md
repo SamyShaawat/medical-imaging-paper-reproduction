@@ -20,7 +20,7 @@ The review covers more than 100 methods proposed up to September 2022 (p. 2). Fo
 
 ## Method
 
-As a literature review, the main tool is a **taxonomy**: variants are grouped by the part of U-Net they change. There are six groups (p. 2, Figure 2, p. 4). The authors note that one method can belong to more than one group (p. 3).
+As a literature review, the main tool is a taxonomy: variants are grouped by the part of U-Net they change. There are six groups (p. 2, Figure 2, p. 4). The authors note that one method can belong to more than one group (p. 3).
 
 1. **Skip connection enhancements** add connections, process the features on the way, or change how encoder and decoder features are combined.
 2. **Backbone design** replaces the basic convolution blocks, for example with residual, multi-resolution or recurrent blocks.
@@ -43,9 +43,9 @@ flowchart TD
     S1 --> PP[UNet++]
 ```
 
-**UNet++** is in the skip connection group, under methods that increase the number of skip connections (section 3.1.1, p. 7). The review describes it as U-Nets of different depths that share one encoder, joined by dense skip connections, so that training can learn which features to use (p. 7).
+UNet++ is in the skip connection group, under methods that increase the number of skip connections (section 3.1.1, p. 7). The review describes it as U-Nets of different depths that share one encoder, joined by dense skip connections, so that training can learn which features to use (p. 7).
 
-**Their experiments.** The authors trained eight networks themselves: U-Net, Attention U-Net, UNet++, Residual U-Net, MultiResUNet, TransUNet, UCTransNet and MISSFormer. They used PyTorch on one Nvidia RTX 3090 and no pretrained weights, to keep the comparison fair (p. 26).
+For their own experiments, the authors trained eight networks themselves: U-Net, Attention U-Net, UNet++, Residual U-Net, MultiResUNet, TransUNet, UCTransNet and MISSFormer. They used PyTorch on one Nvidia RTX 3090 and no pretrained weights, to keep the comparison fair (p. 26).
 
 ## Results
 
