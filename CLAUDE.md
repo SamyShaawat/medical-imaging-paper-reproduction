@@ -70,5 +70,5 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 - Never push directly to `main` or `dev`. Work on a branch, push that branch, and open a pull request.
 - Give every pull request a detailed description: what changed, why, how it was tested (commands and results), and known limits or deviations.
-- Merge only after the student approves the pull request.
+- Merge a pull request once its CI checks pass. If a check fails, fix the cause, wait for green, then merge. Never merge on red and never weaken a check to make it pass.
 - No AI co-author or "Generated with" line in commits or pull requests.

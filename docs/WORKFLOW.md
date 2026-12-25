@@ -111,7 +111,7 @@ MSc "AI in Medicine" project: reproduce two papers, discuss two more.
 - Tests pass and the slice doc is complete.
 - Never push directly to `main` or `dev`. Push the slice branch and open a pull request.
 - The pull request has a detailed description: what changed, why, how it was tested (commands and results), known limits or deviations.
-- The student approves the pull request, then it is merged with a merge commit.
+- When the CI checks pass, merge with a merge commit; no separate approval is needed. If a check fails, fix the cause, wait for green, then merge. Never merge on red and never weaken a check to make it pass.
 - The repository is public. Pushing the final report and slides needs the student's OK.
 - Never commit datasets, paper PDFs, checkpoints, secrets, or the root `WORKFLOW.md` (it belongs to another project).
 - Final check: clone into an empty folder, follow the README only; tests pass and result tables regenerate.
