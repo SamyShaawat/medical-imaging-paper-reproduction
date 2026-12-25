@@ -9,6 +9,7 @@ __pycache__/
 mlflow.db*
 mlruns/
 mlartifacts/
+*.log
 video/**/*.mp4
 # Local working files
 WORKFLOW.md
