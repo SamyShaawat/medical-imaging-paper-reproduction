@@ -23,12 +23,13 @@ MSc "AI in Medicine" project: reproduce two papers, discuss two more.
 | 03 | UNet++ | code, result files, predicted masks | pass or miss recorded per locked rule |
 | 04 | Four paper reviews (may run during training) | methods, results, improvements for each | writing gate passed |
 | 05 | Report, demo notebooks, slides | documentation and presentation | notebooks run, writing gate passed |
-| 06 | Final check and submission | published repository | clean-clone check passed |
+| 06 | Demo video | demo video (extra) | student approved the preview, every number traced |
+| 07 | Final check and submission | published repository | clean-clone check passed |
 
 ## Two tracks
 
-- **Code slices** (00-03, 06): all steps.
-- **Writing slices** (04, 05): skip steps 3-5, use the writing gate (step 7).
+- **Code slices** (00-03, 07): all steps.
+- **Writing slices** (04, 05, 06): skip steps 3-5, use the writing gate (step 7).
 
 ## Test-set rule
 
@@ -169,3 +170,4 @@ A marketplace search on 2026-12-25 found nothing trusted enough to install: all 
 - [ ] Presentation on the implementation
 - [ ] Documentation covering all four papers
 - [ ] GitHub repository with the implementation
+- [ ] Demo video (extra)

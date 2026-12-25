@@ -19,7 +19,7 @@
 - Full runs start from a clean git tree. A result file is never overwritten.
 - The first locked result is the verdict. Later reruns are exploratory.
 - Conventional commits. **Never a Claude or AI co-author:** no `Co-Authored-By` trailer and no "Generated with" line in any commit, PR or README.
-- The public GitHub repository exists from the start. Push only finished, reviewed tasks, on a branch with a pull request to `dev`; never push to `dev` directly. Report and slides are pushed after the student's OK (Task 11).
+- The public GitHub repository exists from the start. Push only finished, reviewed tasks, on a branch with a pull request to `dev`; never push to `dev` directly. Report and slides are pushed after the student's OK (Task 12).
 - Smallest code that works. The student must be able to explain every line.
 
 ## Review Focus
@@ -46,6 +46,7 @@ src/unetpp/models.py              U-Net, UNet++
 src/unetpp/metrics.py             loss, pooled mean IoU, Dice
 src/unetpp/train.py, evaluate.py
 scripts/make_tables.py            all tables and figures from results/
+video/                            demo video (HyperFrames source)
 tests/test_runlog.py, test_medmnist.py, test_unetpp.py
 docs/slices/01-medmnist.md, 02-enhancement.md, 03-unetpp.md    protocol sheets
 ```
@@ -56,8 +57,8 @@ docs/slices/01-medmnist.md, 02-enhancement.md, 03-unetpp.md    protocol sheets
 |---|---|
 | Fri 25 Dec | Tasks 1-6: code, pilot, protocols locked, first full runs started |
 | Sat 26 Dec | Task 7 finished, Task 8 running, Task 9 reviews drafted |
-| Sun 27 Dec | Task 8 finished, Tasks 9-10 finished |
-| Mon 28 Dec | Task 11: student read-through, publish, submit |
+| Sun 27 Dec | Task 8 finished, Tasks 9-10 finished, then Task 11 (video) |
+| Mon 28 Dec | Task 11 if not finished (morning), then Task 12: student read-through, publish, submit |
 
 If the pilot shows the runs do not fit before Sunday noon, reduce in this order, **before** locking: (1) a fixed random number of training patches per epoch, the same for all three UNet++ arms; (2) drop BloodMNIST and BreastMNIST to 1 seed; (3) deep supervision arm to 1 seed. Never drop seeds from the deciding arms. Record each reduction as a deviation.
 
@@ -202,7 +203,20 @@ Adam 3e-4. The deep supervision loss is the sum over the four outputs. Best chec
 - [ ] **Step 4:** Slides, about 15: problem, papers, MedMNIST method and results, enhancement, UNet++ method and results, two discussion papers, lessons, with speaker notes. Render and look at every slide.
 - [ ] **Step 5:** README: what, setup, data download, the exact command for each result, results tables, credits and licences. Trace every number in report, slides and README to `results/` or a paper table. Commit `docs: add report, slides and notebooks`.
 
-### Task 11: Final review and publishing
+### Task 11: Demo video (HyperFrames)
+
+The video comes after the report and slides and is the first thing dropped if time runs short; it is not a course requirement.
+
+**Files:** Create `video/` (HyperFrames source). The rendered MP4 is gitignored.
+
+**Style:** screen-demo style of the student's reference (an Odoo Mates product video, 2:36), with our own colours and no third-party branding: title card with the project name and tag chips; numbered chapter cards ("04, chapter 4 of 8") with a progress bar; full-screen footage with slow zooms onto the part that matters; one short pill caption per step carrying the chapter number; a thin bottom bar with the project name; an end card with a checklist recap and the repository link. Structure follows the student's earlier project `alcotexa-contract-video` (intro, app and outro compositions; soft click, whoosh and chime sounds with a credits file).
+
+- [ ] **Step 1:** Chapters, about 2 to 2.5 minutes, 1920x1080, 30 fps: the problem; the four papers; MedMNIST data and model; our result against the published one; the enhancement on DermaMNIST; UNet++ data and model; predicted masks beside the ground truth; code, tests and CI. The student picks the storyline before building.
+- [ ] **Step 2:** Record or capture real material only: the notebooks, terminal runs, figures from `results/figures/`, the CI page. Every number shown comes from `results/` or a paper table. A miss is shown as a miss.
+- [ ] **Step 3:** Build, run the HyperFrames check and look at a frame from every chapter. The student approves the preview, then render.
+- [ ] **Step 4:** Commit the source as `feat(video): add demo video`. Publishing the MP4 anywhere needs the student's OK.
+
+### Task 12: Final review and publishing
 
 - [ ] **Step 1:** Fresh `ecc:python-reviewer` (code) and `ecc:mle-reviewer` (method) read the whole repository. Fix or answer each finding.
 - [ ] **Step 2:** Search the full git history for the root `WORKFLOW.md`, private addresses, emails in files, datasets, PDFs of papers and weights, and run `git log --format=%B | grep -i -E "co-authored|generated with"`. Expected: none.

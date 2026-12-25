@@ -294,6 +294,7 @@ tests/                parameter counts, metric values on hand-made masks,
 notebooks/            one demo notebook per implemented paper
 results/              small JSON/CSV files and figures (committed)
 .github/workflows/ci.yml   lint and tests
+video/                demo video source (HyperFrames)
 docs/
   reviews/            four review files
   report/             final document
@@ -332,6 +333,8 @@ docs/
 | Slides | PowerPoint, about 15 slides, focused on the implementation, with one or two slides on the two discussion papers |
 | Code | GitHub repository |
 
+Extra, not required by the course: a demo video made with HyperFrames.
+
 ## 10. Approaches considered
 
 | Approach | Good | Bad | Decision |
@@ -354,7 +357,8 @@ We also considered CE-Net as the second implemented paper and dropped it. It use
 | 4 | UNet++ | Result recorded as pass or miss (Section 7.4) |
 | 5 | Four reviews (can be written while models train) | Each follows the template in Section 9 |
 | 6 | Report, notebooks, slides | Every number traces to a file in `results/` |
-| 7 | Final clean-clone check and GitHub push | A fresh clone works, and no ignored material is in it |
+| 7 | Demo video (extra, first to drop if time runs short) | Student approved the preview, and every number is traced |
+| 8 | Final clean-clone check and GitHub push | A fresh clone works, and no ignored material is in it |
 
 A miss does not block the next step.
 
@@ -368,6 +372,7 @@ We give no time estimates here. The pilot in step 1 will supply them.
 - Implementation format (2026-12-25): PyTorch scripts plus one demo notebook per implemented paper, with CI.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) on every pull request and on pushes to `dev`: `uv sync --locked`, `uv run ruff check .`, `uv run pytest`. CPU only, no datasets, no training. Tests use synthetic data. Once it has passed on a pull request, it becomes a required check on `dev`.
 - The default branch is `dev` (renamed from `main`), protected on GitHub. Changes go in only through pull requests.
+- Demo video (2026-12-25): made with HyperFrames after the report and slides. It is extra, not a course requirement.
 
 ## 13. Left to the builder
 
