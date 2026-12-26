@@ -1,0 +1,51 @@
+{
+  "config": {
+    "dataset": "breastmnist",
+    "tau": 0.0,
+    "augment": false,
+    "seed": 2,
+    "epochs": 100,
+    "limit": null,
+    "lr": 0.001,
+    "batch": 128,
+    "milestones": [
+      50,
+      75
+    ],
+    "src_tree": "654b5683f5513d9ecb775f90131b8dc49219361f",
+    "run": "breastmnist_tau0_noaug_s2",
+    "select": "auc",
+    "epoch": 46
+  },
+  "metrics": {
+    "auc": 0.9191729323308271,
+    "acc": 0.8717948717948718,
+    "bacc": 0.8446115288220551,
+    "macro_f1": 0.8394731426219386,
+    "per_class_recall": [
+      0.7857142857142857,
+      0.9035087719298246
+    ],
+    "confusion": [
+      [
+        33,
+        9
+      ],
+      [
+        11,
+        103
+      ]
+    ]
+  },
+  "commit": "6f9ecfe68c04211921625b243b1c02b07222123b",
+  "dirty": false,
+  "versions": {
+    "python": "3.12.13",
+    "torch": "2.16.0+cu132",
+    "torchvision": "0.29.2",
+    "medmnist": "3.0.2",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0"
+  },
+  "finished_at": "2026-12-26T20:15:52.418992+00:00"
+}
