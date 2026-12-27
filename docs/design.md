@@ -266,3 +266,4 @@ Any rerun is labelled exploratory and cannot change the verdict. We record what 
 ## Notes
 
 - 2026-12-25, before training: mixed precision was dropped. In a pilot on the GTX 1650 Ti it produced NaN losses and ran about four times slower than full precision.
+- 2026-12-27, after the results: published evidence for the lesion overlap in section 6.6 was found and is cited in the [enhancement protocol](protocols/enhancement.md#known-limitation).

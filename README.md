@@ -16,7 +16,7 @@ This repository reproduces two published results: ResNet-18 on MedMNIST v2 (28 p
 
 The enhancement adds logit-adjusted cross-entropy, with and without flip and rotation augmentation, to the DermaMNIST baseline. It asks whether handling class imbalance raises balanced accuracy without losing much overall accuracy.
 
-Targets, tolerances and success rules were fixed before training, and a miss is reported as a miss. The full protocol is in the [design document](docs/design.md).
+Targets, tolerances and success rules were fixed before training, and a miss is reported as a miss. The background is in the [design document](docs/design.md); the settings, rules and full lists of deviations are in the protocols for [MedMNIST](docs/protocols/medmnist.md), [UNet++](docs/protocols/unetpp.md) and the [enhancement](docs/protocols/enhancement.md).
 
 ## Results
 
@@ -29,9 +29,9 @@ Targets, tolerances and success rules were fixed before training, and a miss is 
 
 Reproduced values are test set means and sample standard deviations over 3 seeds; the enhancement uses 5. All measures are in the tables for [MedMNIST](results/tables/medmnist.md), [UNet++](results/tables/unetpp.md) and the [enhancement](results/tables/enhancement.md).
 
-Not everything matched. BreastMNIST AUC, 0.9213, is just outside its ±0.02 range on the high side; it is reported only and does not decide. Our U-Net scores a mean IoU of 92.54, above the paper's range of 90.57 ± 1.26. The UNet++ advantage is therefore only 0.23 points here against 1.87 in the paper, and with 3 seeds on one split it shows a direction and no more. UNet++ with deep supervision, at 92.34, did not beat plain UNet++.
+Not everything matched. BreastMNIST AUC, 0.9213, is just outside its ±0.02 range on the high side; it is reported only and does not decide. Our U-Net scores a mean IoU of 92.54, above the paper's range of 90.57 ± 1.26. Its Dice is 93.69 against a published F1 of 83.64, so our setup clearly differs from the paper's in some way. The UNet++ advantage is therefore only 0.23 points here against 1.87 in the paper, and with 3 seeds on one split it shows a direction and no more; on seed 0 the U-Net is slightly ahead (92.80 against 92.77). UNet++ with deep supervision, at 92.34, did not beat plain UNet++ on mean IoU. The paper does not define its IoU. The pass holds for the definition in the authors' code, and we could not confirm that the paper's table used it.
 
-The enhanced configuration (tau 0.5 with augmentation) was chosen on validation data and committed before it was tested. It raised balanced accuracy from 0.508 to 0.609, a gain of 0.102 with a 95% bootstrap interval of 0.056 to 0.148, and changed accuracy by +0.012. Augmentation alone reaches 0.552, so it accounts for part of the gain. Tau 1 with augmentation had a slightly higher test balanced accuracy (0.617) but lower accuracy (0.699), and it was not the chosen one. Melanoma recall rose from 0.36 to 0.55, while recall of melanocytic nevi fell from 0.89 to 0.84. The same lesion can appear in both training and test data, and the interval is probably somewhat too narrow (see the [protocol](docs/protocols/enhancement.md#known-limitation)).
+The enhanced configuration (tau 0.5 with augmentation) was chosen on validation data and committed before it was tested. It raised balanced accuracy from 0.508 to 0.609, a gain of 0.102 with a 95% bootstrap interval of 0.056 to 0.148, and changed accuracy by +0.012. Augmentation alone reaches 0.552, so it accounts for part of the gain. Logit adjustment alone (tau 0.5) reaches 0.540 and lowers accuracy by 0.039, more than the 0.03 limit. Tau 1 with augmentation had a slightly higher test balanced accuracy (0.617) but lower accuracy (0.699), and it was not the chosen one. Melanoma recall rose from 0.36 to 0.55, while recall of melanocytic nevi fell from 0.89 to 0.84. According to a published analysis, 886 of the 2005 test images share a lesion with the training set, so the gain on unseen lesions is not known, and the interval is probably somewhat too narrow (see the [protocol](docs/protocols/enhancement.md#known-limitation)).
 
 ![Bar chart of test recall for each DermaMNIST class, baseline and chosen configuration](results/figures/recall.png)
 *Recall of each DermaMNIST class, baseline against the chosen configuration.*
@@ -77,6 +77,8 @@ uv run python -m medmnist_repro.evaluate --run dermamnist_tau0_noaug_s0 --select
 uv run python -m unetpp.train --arch unetpp --seed 0
 uv run python -m unetpp.evaluate --run unetpp_s0
 ```
+
+The published result files are in the repository, and the scripts never overwrite a result. To repeat a run, first move them away with `mv results results-published`.
 
 Experiments run on one NVIDIA GTX 1650 Ti with 4 GB of memory.
 
@@ -140,6 +142,7 @@ docs/               design document
 ## Reproducibility
 
 - Every run takes an explicit seed.
+- GPU operations are not forced to be deterministic, so a repeated run can differ slightly from the published one.
 - Dependencies are locked in `uv.lock`.
 - Each result file records the configuration, seed, commit id and package versions.
 - Scripts refuse to overwrite an existing result, and refuse uncommitted code changes unless told otherwise.

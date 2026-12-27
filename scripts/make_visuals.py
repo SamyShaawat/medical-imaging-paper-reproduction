@@ -3,6 +3,9 @@
 python scripts/make_visuals.py samples
 python scripts/make_visuals.py learning --recording DIR
 python scripts/make_visuals.py predictions
+
+The learning GIF needs a copy of checkpoints/unetpp_s0/last.pt saved after every epoch;
+training itself keeps only the latest one.
 """
 
 import argparse
