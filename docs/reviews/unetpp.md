@@ -88,8 +88,8 @@ Training also used three GPUs with 12 GB each (p. 5).
 
 ## Link to our work
 
-We write U-Net and UNet++ ourselves in PyTorch and train three setups on the nuclei data: U-Net, UNet++ without deep supervision and UNet++ with it, with 3 seeds each (our protocol). We follow the paper's split ratio, patch size, optimiser and learning rate (p. 5), and its channel widths from 32 to 512 (Table III).
+The project implements U-Net and UNet++ in PyTorch and trains three setups on the nuclei data: U-Net, UNet++ without deep supervision and UNet++ with it, with 3 seeds each (our protocol). We follow the paper's split ratio, patch size, optimiser and learning rate (p. 5), and its channel widths from 32 to 512 (Table III).
 
 We differ in using our own random split, a test stride of 16 to save time (our protocol), and the loss from the authors' code.
 
-Because IoU is undefined, we fixed our main metric before training. It follows the `mean_iou` function in the authors' repository, which averages background and nucleus IoU over thresholds from 0.50 to 0.95 in steps of 0.05 (UNet++ repository). We cannot confirm the paper used it, and the same file also has a plain foreground IoU function. We therefore report foreground Dice and IoU as well. The pass rule is that our UNet++ without deep supervision falls within 92.44 ± 1.20 (Table IV). Our results are given in the report.
+Because IoU is undefined, we fixed our main metric before training. It follows the `mean_iou` function in the authors' repository, which averages background and nucleus IoU over thresholds from 0.50 to 0.95 in steps of 0.05 (UNet++ repository). We cannot confirm the paper used it, and the same file also has a plain foreground IoU function. We therefore report foreground Dice and IoU as well. The pass rule is that our UNet++ without deep supervision falls within 92.44 ± 1.20 (Table IV). UNet++ passes with a mean IoU of 92.77 (see the [results](../protocols/unetpp.md#results)).
