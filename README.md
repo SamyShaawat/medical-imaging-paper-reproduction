@@ -22,10 +22,25 @@ Targets, tolerances and success rules were fixed before training, and a miss is 
 
 | Measure | Published | Target range | Reproduced |
 |---|---|---|---|
-| DermaMNIST AUC, ResNet-18 (28) | 0.917 | 0.897 to 0.937 | training in progress |
-| DermaMNIST accuracy, ResNet-18 (28) | 0.735 | 0.715 to 0.755 | training in progress |
-| UNet++ mean IoU, no deep supervision | 92.44 ± 1.20 | 91.24 to 93.64 | training in progress |
-| Enhancement on DermaMNIST | not in the paper | balanced accuracy gain above 0 with a 95% bootstrap confidence interval that excludes 0; accuracy drop at most 0.03 | training in progress |
+| DermaMNIST AUC, ResNet-18 (28) | 0.917 | 0.897 to 0.937 | 0.9115 ± 0.0050, pass |
+| DermaMNIST accuracy, ResNet-18 (28) | 0.735 | 0.715 to 0.755 | 0.7377 ± 0.0070, pass |
+| UNet++ mean IoU, no deep supervision | 92.44 ± 1.20 | 91.24 to 93.64 | 92.77 ± 0.05, pass |
+| Enhancement on DermaMNIST | not in the paper | balanced accuracy gain above 0 with a 95% bootstrap confidence interval that excludes 0; accuracy drop at most 0.03 | gain 0.102 (0.056 to 0.148), accuracy +0.012, success |
+
+Reproduced values are test set means and sample standard deviations over 3 seeds; the enhancement uses 5. All measures are in the tables for [MedMNIST](results/tables/medmnist.md), [UNet++](results/tables/unetpp.md) and the [enhancement](results/tables/enhancement.md).
+
+Not everything matched. BreastMNIST AUC, 0.9213, is just outside its ±0.02 range on the high side; it is reported only and does not decide. Our U-Net scores a mean IoU of 92.54, above the paper's range of 90.57 ± 1.26. The UNet++ advantage is therefore only 0.23 points here against 1.87 in the paper, and with 3 seeds on one split it shows a direction and no more. UNet++ with deep supervision, at 92.34, did not beat plain UNet++.
+
+The enhanced configuration (tau 0.5 with augmentation) was chosen on validation data and committed before it was tested. It raised balanced accuracy from 0.508 to 0.609, a gain of 0.102 with a 95% bootstrap interval of 0.056 to 0.148, and changed accuracy by +0.012. Augmentation alone reaches 0.552, so it accounts for part of the gain. Tau 1 with augmentation had a slightly higher test balanced accuracy (0.617) but lower accuracy (0.699), and it was not the chosen one. Melanoma recall rose from 0.36 to 0.55, while recall of melanocytic nevi fell from 0.89 to 0.84. The same lesion can appear in both training and test data, and the interval is probably somewhat too narrow (see the [protocol](docs/protocols/enhancement.md#known-limitation)).
+
+![Bar chart of test recall for each DermaMNIST class, baseline and chosen configuration](results/figures/recall.png)
+*Recall of each DermaMNIST class, baseline against the chosen configuration.*
+
+![Three nuclei test images with their true masks and the U-Net and UNet++ predicted masks](docs/assets/predictions.png)
+*The best, median and worst test image by UNet++ Dice.*
+
+![Animation of the UNet++ predicted nuclei mask changing over the training epochs](docs/assets/learning.gif)
+*The UNet++ predicted mask on one validation image after each epoch.*
 
 ## Methods
 

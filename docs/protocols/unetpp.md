@@ -116,4 +116,18 @@ The first locked result is the verdict and stays. Any investigation then uses va
 
 ## Results
 
-Added after the runs.
+Parameter counts (rule 1), from `build_model`: U-Net 7,760,097 (7.76M) and UNet++ 9,042,177 (9.04M) without deep supervision, 9,042,276 with it. All are within 5% of 7.8M and 9.0M.
+
+| Model | Measure | Published | Ours (mean ± sd) | Target range | Result | Role |
+| --- | --- | --- | --- | --- | --- | --- |
+| U-Net | mean IoU | 90.57 ± 1.26 | 92.54 ± 0.34 | 89.31 to 91.83 | miss | reported only |
+| U-Net | Dice/F1 | 83.64 ± 2.97 | 93.69 ± 0.19 | 80.67 to 86.61 | miss | reported only |
+| UNet++ | mean IoU | 92.44 ± 1.20 | 92.77 ± 0.05 | 91.24 to 93.64 | pass | decides |
+| UNet++ deep supervision | mean IoU | 92.37 ± 0.98 | 92.34 ± 0.10 | 91.39 to 93.35 | pass | reported only |
+| UNet++ deep supervision | Dice/F1 | 90.14 ± 3.82 | 93.78 ± 0.05 | 86.32 to 93.96 | pass | reported only |
+
+Verdict (UNet++ without deep supervision, mean IoU): **pass**. Values in percent, test set, mean ± sample sd over seeds 0 to 2.
+
+Foreground IoU (no target): U-Net 88.13 ± 0.34, UNet++ 88.26 ± 0.01, UNet++ with deep supervision 88.28 ± 0.08.
+
+Our U-Net is above the paper's range for both IoU and Dice, so UNet++ leads it by only 0.23 points of mean IoU against 1.87 in the paper. With 3 seeds on one split this is directional only. Deep supervision (92.34) did not beat plain UNet++ (92.77).
