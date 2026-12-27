@@ -130,4 +130,4 @@ Verdict (UNet++ without deep supervision, mean IoU): **pass**. Values in percent
 
 Foreground IoU (no target): U-Net 88.13 ± 0.34, UNet++ 88.26 ± 0.01, UNet++ with deep supervision 88.28 ± 0.08.
 
-Our U-Net is above the paper's range for both IoU and Dice, so UNet++ leads it by only 0.23 points of mean IoU against 1.87 in the paper. With 3 seeds on one split this is directional only. Deep supervision (92.34) did not beat plain UNet++ (92.77).
+Our U-Net is above the paper's range for both IoU and Dice, so UNet++ leads it by only 0.23 points of mean IoU against 1.87 in the paper. With 3 seeds on one split this is directional only. Deep supervision (92.34) did not beat plain UNet++ (92.77) on mean IoU; on Dice and foreground IoU the two are almost equal.

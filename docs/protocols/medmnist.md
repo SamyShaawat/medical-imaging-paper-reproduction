@@ -89,6 +89,8 @@ The training settings above follow the paper and the official repository. The di
 | Grey images are converted to three channels (the official script does this only with `--as_rgb`) | One channel for BreastMNIST |
 | One selected checkpoint | A second checkpoint (best validation balanced accuracy) is also saved; it does not affect this reproduction |
 
+Note added on 2026-12-27, after the results: the official splits contain a few exact duplicates. 5 of the 3421 BloodMNIST test images and 1 of the 156 BreastMNIST test images are pixel-identical to a training image. DermaMNIST, which decides the pass, has none. The splits were used unchanged.
+
 ## Results
 
 | Dataset | Measure | Published | Ours (mean ± sd) | Target range | Result | Role |
