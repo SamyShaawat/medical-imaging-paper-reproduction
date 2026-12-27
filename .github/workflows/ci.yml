@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces a pull request run; runs on dev always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -16,10 +21,19 @@ jobs:
       MLFLOW_DISABLE_TELEMETRY: "true"
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history: a test reads the commit recorded in each result file.
+          fetch-depth: 0
+      - name: Lint shell scripts
+        run: shellcheck scripts/*.sh
       # No cache: the CUDA wheels are too large for the GitHub cache.
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run pytest
+      - name: Install locked dependencies
+        run: uv sync --locked
+      - name: Lint Python
+        run: uv run ruff check .
+      - name: Test
+        # Coverage is printed for information only, with no threshold.
+        run: uv run --with pytest-cov==7.1.0 pytest --cov=src --cov-report=term --durations=5

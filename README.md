@@ -7,9 +7,12 @@ A PyTorch reproduction of MedMNIST v2 classification and UNet++ nuclei segmentat
 ![PyTorch](https://img.shields.io/badge/framework-PyTorch-ee4c2c)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 
+![Seven DermaMNIST lesion classes and four nuclei images with mask outlines](docs/assets/samples.png)
+*Training examples. DermaMNIST (top, from HAM10000, CC BY-NC 4.0) and BBBC038 nuclei (bottom, CC0). See [image sources](docs/assets/README.md).*
+
 ## Overview
 
-This repository reproduces two published results: ResNet-18 on MedMNIST v2 (28 px images) and UNet++ on the nuclei data of the 2018 Data Science Bowl. Both are widely used baselines, and both leave questions open: accuracy alone says little about the rare classes of DermaMNIST, and the UNet++ paper does not define its IoU.
+This repository reproduces two published results: ResNet-18 on MedMNIST v2 (28 px images) and UNet++ on the nuclei data of the 2018 Data Science Bowl. Both are widely used baselines. Accuracy alone says little about the rare classes of DermaMNIST, and the UNet++ paper does not define its IoU.
 
 The enhancement adds logit-adjusted cross-entropy, with and without flip and rotation augmentation, to the DermaMNIST baseline. It asks whether handling class imbalance raises balanced accuracy without losing much overall accuracy.
 
@@ -62,6 +65,37 @@ uv run python -m unetpp.evaluate --run unetpp_s0
 
 Experiments run on one NVIDIA GTX 1650 Ti with 4 GB of memory.
 
+The demo notebooks [medmnist.ipynb](notebooks/medmnist.ipynb) and [unetpp.ipynb](notebooks/unetpp.ipynb) show the results with examples; they need the datasets and the result files.
+
+## Monitoring runs
+
+The full experiments run through two scripts that can be stopped and restarted, and their output can be kept in a log.
+
+```bash
+PYTHONUNBUFFERED=1 bash scripts/run_medmnist.sh 2>&1 | tee -a medmnist.log
+PYTHONUNBUFFERED=1 bash scripts/run_unetpp.sh 2>&1 | tee -a unetpp.log
+```
+
+For live progress, follow a log from a second terminal. Every epoch prints one line, with the training loss and validation scores for MedMNIST and the training and validation loss for UNet++. `PYTHONUNBUFFERED=1` makes each line reach the log at once.
+
+```bash
+tail -f medmnist.log
+```
+
+To see the training loss and validation metrics of every run as curves, start MLflow and open http://127.0.0.1:5000 in the browser.
+
+```bash
+uv run --no-sync mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+Each finished training run writes one `_val.json` file and each test writes one `_test.json` file in `results/medmnist/` or `results/unetpp/`. This command lists the finished runs of both experiments with their validation scores.
+
+```bash
+uv run --no-sync python scripts/show_runs.py
+```
+
+Validation scores are for watching progress. Reported results come only from the test files.
+
 ## Data
 
 The datasets are not included in the repository.
@@ -82,6 +116,7 @@ src/
   medmnist_repro/   classification: model, loss, training, evaluation
   unetpp/           segmentation: data, models, metrics, training, evaluation
   runlog.py         seeds and result files
+notebooks/          one demo notebook per reproduced paper
 tests/              unit tests
 results/            result files written by the scripts
 docs/               design document
@@ -108,6 +143,6 @@ docs/               design document
 
 The ResNet-18 model follows the official [MedMNIST experiments repository](https://github.com/MedMNIST/experiments) (Apache-2.0). The segmentation loss and IoU definition follow the [UNet++ authors' code](https://github.com/MrGiovanni/UNetPlusPlus).
 
-The code in this repository is licensed under [Apache-2.0](LICENSE). Datasets and papers keep their own licences. The project began as a course project for an MSc course, "AI in Medicine".
+The code in this repository is licensed under [Apache-2.0](LICENSE). Datasets and papers keep their own licences, including the [dataset images shown here](docs/assets/README.md). The project began as coursework for the MSc course "AI in Medicine".
 
 For research and teaching use only. Not for clinical use.

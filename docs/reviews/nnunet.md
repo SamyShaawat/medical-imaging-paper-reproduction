@@ -18,17 +18,17 @@ The datasets differ a lot. The number of training cases goes from 3 for the elec
 
 nnU-Net is not a new network. It is a set of decisions about how to build and train a U-Net for a given dataset.
 
-It first computes a **dataset fingerprint** from the training data: image sizes before and after cropping away empty borders, voxel spacing, image modality, number of classes, number of cases, and simple statistics of the intensities inside the labelled regions (p. 16).
+It first computes a dataset fingerprint from the training data: image sizes before and after cropping away empty borders, voxel spacing, image modality, number of classes, number of cases, and simple statistics of the intensities inside the labelled regions (p. 16).
 
 The settings fall into three groups, which the paper calls blueprint, inferred and empirical (p. 3).
 
-- **Fixed** settings are the same for every dataset. They include a plain U-Net with instance normalisation, a loss that combines Dice and cross-entropy, the optimiser and learning rate schedule, a training length of 1000 epochs, and strong data augmentation (pp. 16-17).
-- **Rule-based** settings are calculated from the fingerprint with written rules. CT images are normalised with statistics from the whole training set, while other images are normalised one by one (p. 17). The voxel spacing is usually the median of the training cases (p. 18). The patch size starts at the median image shape and is reduced until the network fits in GPU memory, and the batch size is at least 2 (pp. 18-19).
-- **Empirical** settings are chosen by trying them in cross-validation: which model or pair of models to use, and whether to keep only the largest connected region of a prediction (pp. 19-20).
+- Fixed settings are the same for every dataset. They include a plain U-Net with instance normalisation, a loss that combines Dice and cross-entropy, the optimiser and learning rate schedule, a training length of 1000 epochs, and strong data augmentation (pp. 16-17).
+- Rule-based settings are calculated from the fingerprint with written rules. CT images are normalised with statistics from the whole training set, while other images are normalised one by one (p. 17). The voxel spacing is usually the median of the training cases (p. 18). The patch size starts at the median image shape and is reduced until the network fits in GPU memory, and the batch size is at least 2 (pp. 18-19).
+- Empirical settings are chosen by trying them in cross-validation: which model or pair of models to use, and whether to keep only the largest connected region of a prediction (pp. 19-20).
 
 There are three configurations (p. 3). A 2D U-Net works slice by slice. A 3D full resolution U-Net works on 3D patches. A 3D cascade first segments a downsampled image and then refines that result at full resolution. The cascade is built only when the full resolution patch covers a small part of the image, under 12.5% of the median shape (p. 19).
 
-**Ensembling** means averaging the class probabilities of several models. nnU-Net can pick a single configuration or a pair, using the Dice score in cross-validation (p. 19). The models from the five cross-validation folds are also averaged when predicting test cases (p. 25).
+Ensembling means averaging the class probabilities of several models. nnU-Net can pick a single configuration or a pair, using the Dice score in cross-validation (p. 19). The models from the five cross-validation folds are also averaged when predicting test cases (p. 25).
 
 The diagram is our own.
 
